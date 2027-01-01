@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Problem P3: Standalone interactive solver for Composite T-Section Centroid, Parallel-Axis Moment of Inertia Ix, Section Moduli, and Radius of Gyration (SI mm units)." />
+  <title>Problem P3: Composite T-Section Centroid &amp; Ix — StructLab Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f6f4ee;
+      --bg-grid: #e7e2d7;
+      --surface: #ffffff;
+      --surface-soft: #faf8f3;
+      --border: #e2ddd3;
+      --border-strong: #cfc8ba;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --ink-faint: #78716c;
+      --pine: #133c36;
+      --pine-mid: #1d554d;
+      --pine-soft: #e6f0ee;
+      --copper: #d95d39;
+      --copper-soft: #fdf0eb;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 238, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--pine);
+      transition: all 0.16s ease;
+    }
+
+    .back-link:hover { border-color: var(--pine); background: var(--pine-soft); }
+
+    .id-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--pine);
+      color: #ffffff;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .action-btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .action-btn:hover { border-color: var(--pine); color: var(--pine); }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 24px 68px;
+    }
+
+    .solver-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .solver-header {
+      padding: 26px 30px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+    }
+
+    .solver-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .solver-subtitle { font-size: 14px; color: var(--ink-muted); }
+
+    .sign-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pine);
+      background: var(--pine-soft);
+      border: 1px solid #cce0dc;
+      padding: 8px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stage-panel {
+      padding: 24px 28px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .svg-frame {
+      background-color: var(--surface-soft);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    #p3-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .svg-interactive { cursor: pointer; transition: opacity 0.15s ease; }
+    .svg-interactive:hover { opacity: 0.82; }
+
+    .inspector-bar {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--copper);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .inspector-bar strong { color: var(--ink); }
+
+    .controls-panel {
+      padding: 24px 28px;
+      background: #fcfbf8;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .preset-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-btn:hover { border-color: var(--pine); color: var(--pine); }
+    .preset-btn.active { background: var(--pine); border-color: var(--pine); color: #ffffff; }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .field:focus-within {
+      border-color: var(--pine);
+      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.09);
+    }
+
+    .field.invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-input-row { display: flex; align-items: center; gap: 8px; }
+
+    .field-input-row input[type="number"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .unit-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--pine);
+      background: var(--pine-soft);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .field input[type="range"] {
+      width: 100%;
+      margin-top: 8px;
+      accent-color: var(--pine);
+      cursor: pointer;
+    }
+
+    .validation-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .validation-banner.visible { display: block; }
+
+    .derived-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      line-height: 1.65;
+    }
+
+    /* Results Band */
+    .results-section {
+      padding: 24px 28px;
+      background: var(--pine);
+      color: #f6f4ee;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .results-head h2 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .verify-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.16);
+      color: #7ee3d6;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+
+    .verify-pill.error {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fecdd3;
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: #bfd8d3;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-value.accent { color: #f6a186; }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #9bc4bd;
+      margin-top: 5px;
+    }
+
+    /* Steps & Sub-Area Table */
+    .steps-section { padding: 28px 30px 34px; }
+
+    .steps-section h2 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .summary-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    th {
+      background: var(--surface-soft);
+      color: var(--pine);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+      background: var(--pine-soft);
+      font-weight: 700;
+      color: var(--pine);
+    }
+
+    .step-timeline { display: flex; flex-direction: column; gap: 12px; }
+
+    .step-card {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      align-items: start;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--pine-soft);
+      color: var(--pine);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pine);
+      margin-bottom: 4px;
+    }
+
+    .step-math {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .hl-result {
+      display: inline-block;
+      background: var(--copper-soft);
+      color: var(--copper);
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .workbench { grid-template-columns: 1fr; }
+      .stage-panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      .input-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .solver-header, .stage-panel, .controls-panel, .results-section, .steps-section { padding: 18px; }
+    }
+
+    @media print {
+      .topbar, .preset-row, input[type="range"] { display: none !important; }
+      body { background: #ffffff; }
+      .solver-shell { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="back-link" href="../index.html">← All Solvers</a>
+        <span class="id-tag">P3</span>
+        <span style="font-size:13px; color:var(--ink-muted); font-weight:600;">Properties of Plane Areas</span>
+      </div>
+      <div class="topbar-right">
+        <button class="action-btn" type="button" id="p3-reset">Reset Default</button>
+        <button class="action-btn" type="button" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="solver-shell" id="solver-p3" aria-labelledby="p3-heading">
+      <div class="solver-header">
+        <div>
+          <h1 id="p3-heading">Problem P3: Composite T-Section Centroid &amp; Moment of Inertia</h1>
+          <p class="solver-subtitle">
+            Parallel-Axis Theorem computation for Neutral Axis height (<strong>ȳ</strong>), centroidal inertia (<strong>Ix</strong>), section moduli, and radius of gyration · SI Units (mm)
+          </p>
+        </div>
+        <div class="sign-badge">Datum y = 0 at Bottom Fiber · Units: mm</div>
+      </div>
+
+      <div class="workbench">
+        <!-- Left: Live Parametric Cross-Section SVG -->
+        <div class="stage-panel">
+          <div class="panel-kicker">
+            <span>Parametric Cross-Section &amp; Live Neutral Axis</span>
+            <span>Click Flange, Web, or N.A.</span>
+          </div>
+          <div class="svg-frame">
+            <svg id="p3-svg" viewBox="0 0 660 360" role="img" aria-label="Parametric T-beam cross-section diagram with neutral axis"></svg>
+          </div>
+          <div class="inspector-bar" id="p3-inspector">
+            <span><strong>Inspector:</strong> Click the Top Flange, Vertical Web, or dashed Neutral Axis line to inspect individual area properties.</span>
+          </div>
+        </div>
+
+        <!-- Right: Cross-Section Dimension Controls -->
+        <div class="controls-panel">
+          <div class="panel-kicker">
+            <span>Cross-Section Dimensions (mm)</span>
+            <span>Live Update</span>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Preset section sizes">
+            <button class="preset-btn active" type="button" data-preset="default">Standard T-Beam</button>
+            <button class="preset-btn" type="button" data-preset="wide">Wide Deck Flange</button>
+            <button class="preset-btn" type="button" data-preset="deep">Deep Girder Web</button>
+          </div>
+
+          <div class="validation-banner" id="p3-error" role="alert"></div>
+
+          <div class="input-grid">
+            <div class="field" id="field-p3-bf">
+              <label for="p3-bf">Top Flange Width b_f</label>
+              <div class="field-input-row">
+                <input id="p3-bf" type="number" step="5" min="10" value="240" />
+                <span class="unit-chip">mm</span>
+              </div>
+              <input id="p3-bf-range" type="range" min="40" max="500" step="5" value="240" aria-label="Flange Width slider" />
+            </div>
+
+            <div class="field" id="field-p3-tf">
+              <label for="p3-tf">Flange Thickness t_f</label>
+              <div class="field-input-row">
+                <input id="p3-tf" type="number" step="2" min="5" value="40" />
+                <span class="unit-chip">mm</span>
+              </div>
+              <input id="p3-tf-range" type="range" min="10" max="150" step="2" value="40" aria-label="Flange Thickness slider" />
+            </div>
+
+            <div class="field" id="field-p3-bw">
+              <label for="p3-bw">Web Thickness b_w</label>
+              <div class="field-input-row">
+                <input id="p3-bw" type="number" step="2" min="5" value="60" />
+                <span class="unit-chip">mm</span>
+              </div>
+              <input id="p3-bw-range" type="range" min="10" max="240" step="2" value="60" aria-label="Web Thickness slider" />
+            </div>
+
+            <div class="field" id="field-p3-hw">
+              <label for="p3-hw">Web Height h_w</label>
+              <div class="field-input-row">
+                <input id="p3-hw" type="number" step="5" min="10" value="200" />
+                <span class="unit-chip">mm</span>
+              </div>
+              <input id="p3-hw-range" type="range" min="40" max="500" step="5" value="200" aria-label="Web Height slider" />
+            </div>
+          </div>
+
+          <div class="derived-note" id="p3-derived-note">
+            Total Depth H = 240.0 mm · Top Fiber c_top = 86.67 mm · Bottom Fiber c_bot = 153.33 mm<br/>
+            Section Moduli: S_top = 1362.5 ×10³ mm³ · S_bot = 770.1 ×10³ mm³
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Band -->
+      <div class="results-section">
+        <div class="results-head">
+          <h2>Composite Section Property Summary</h2>
+          <span class="verify-pill" id="p3-verify">✓ Centroid Balance: Σ(A_i·d_i) = 0.00 mm³</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Cross-Section Area (A)</div>
+            <div class="kpi-value" id="p3-out-Atot">21,600 mm²</div>
+            <div class="kpi-sub" id="p3-out-Atot-sub">A₁ = 12,000 + A₂ = 9,600</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Neutral Axis Height (ȳ)</div>
+            <div class="kpi-value accent" id="p3-out-ybar">153.33 mm</div>
+            <div class="kpi-sub" id="p3-out-ybar-sub">Measured from bottom datum</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Moment of Inertia (Ix)</div>
+            <div class="kpi-value accent" id="p3-out-Ix">118.08 ×10⁶ mm⁴</div>
+            <div class="kpi-sub" id="p3-out-Ix-sub">About horizontal Neutral Axis</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Radius of Gyration (r_x)</div>
+            <div class="kpi-value" id="p3-out-rx">73.94 mm</div>
+            <div class="kpi-sub" id="p3-out-rx-sub">r_x = √(I_x / A)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Section -->
+      <div class="steps-section">
+        <h2>Step-by-Step Centroid &amp; Parallel-Axis Derivation</h2>
+        <div class="summary-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Area A_i (mm²)</th>
+                <th>y_i (mm)</th>
+                <th>d_i = y_i − ȳ (mm)</th>
+                <th>I_xi (×10⁶ mm⁴)</th>
+                <th>A_i·d_i² (×10⁶ mm⁴)</th>
+              </tr>
+            </thead>
+            <tbody id="p3-table-body"></tbody>
+          </table>
+        </div>
+        <div class="step-timeline" id="p3-steps"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        default: { bf: 240, tf: 40, bw: 60, hw: 200 },
+        wide:    { bf: 380, tf: 50, bw: 70, hw: 180 },
+        deep:    { bf: 200, tf: 35, bw: 50, hw: 340 }
+      };
+
+      const fields = ['bf', 'tf', 'bw', 'hw'];
+      const inputs = {};
+      const ranges = {};
+      fields.forEach((k) => {
+        inputs[k] = document.getElementById('p3-' + k);
+        ranges[k] = document.getElementById('p3-' + k + '-range');
+      });
+
+      const errorBox = document.getElementById('p3-error');
+      const derivedNote = document.getElementById('p3-derived-note');
+      const verifyBadge = document.getElementById('p3-verify');
+      const tableBody = document.getElementById('p3-table-body');
+      const stepsEl = document.getElementById('p3-steps');
+      const svgEl = document.getElementById('p3-svg');
+      const inspectorEl = document.getElementById('p3-inspector');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      let lastState = null;
+
+      function fmt(val, dec = 2) {
+        if (!Number.isFinite(val)) return '—';
+        const c = Math.abs(val) < 1e-9 ? 0 : val;
+        return c.toFixed(dec);
+      }
+
+      function fmtComma(val, dec = 0) {
+        if (!Number.isFinite(val)) return '—';
+        return Number(val.toFixed(dec)).toLocaleString('en-US', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+      }
+
+      function setFieldInvalid(key, bad) {
+        const el = document.getElementById('field-p3-' + key);
+        if (el) el.classList.toggle('invalid', bad);
+      }
+
+      function setInspector(title, body) {
+        inspectorEl.innerHTML = `<span><strong>${title}:</strong> ${body}</span>`;
+      }
+
+      function renderSVG(st) {
+        const { bf, tf, bw, hw, H, ybar, y1, y2, cTop } = st;
+
+        const maxDrawW = 280;
+        const maxDrawH = 220;
+        const scale = Math.min(maxDrawW / bf, maxDrawH / H);
+
+        const cx = 310;
+        const yBot = 300;
+        const wFlange = bf * scale;
+        const hFlange = tf * scale;
+        const wWeb = bw * scale;
+        const hWeb = hw * scale;
+        const totalH = H * scale;
+
+        const yTop = yBot - totalH;
+        const yWebTop = yBot - hWeb;
+
+        const yNA = yBot - ybar * scale;
+        const yC1 = yBot - y1 * scale;
+        const yC2 = yBot - y2 * scale;
+
+        const xFlangeL = cx - wFlange / 2;
+        const xFlangeR = cx + wFlange / 2;
+        const xWebL = cx - wWeb / 2;
+        const xWebR = cx + wWeb / 2;
+
+        const dimLeftX = Math.min(xFlangeL, xWebL) - 44;
+        const dimRightX = Math.max(xFlangeR, xWebR) + 32;
+
+        svgEl.innerHTML = `
+          <defs>
+            <pattern id="hatchPine" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(19,60,54,0.22)" stroke-width="1.5" />
+            </pattern>
+            <pattern id="hatchTeal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(13,148,136,0.22)" stroke-width="1.5" />
+            </pattern>
+          </defs>
+
+          <!-- Datum y = 0 line -->
+          <line x1="60" y1="${yBot}" x2="585" y2="${yBot}" stroke="#78716c" stroke-width="1.2" stroke-dasharray="4 4" />
+          <text x="592" y="${yBot + 4}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#78716c">y = 0</text>
+
+          <!-- Symmetry Vertical Axis -->
+          <line x1="${cx}" y1="${(yTop - 22).toFixed(1)}" x2="${cx}" y2="${(yBot + 20).toFixed(1)}" stroke="#a8a29e" stroke-width="1.1" stroke-dasharray="8 4 2 4" />
+
+          <!-- Part 2: Top Flange -->
+          <g class="svg-interactive" data-inspect="flange">
+            <rect x="${xFlangeL.toFixed(1)}" y="${yTop.toFixed(1)}" width="${wFlange.toFixed(1)}" height="${hFlange.toFixed(1)}" fill="rgba(19, 60, 54, 0.14)" stroke="#133c36" stroke-width="2.2" />
+            <rect x="${xFlangeL.toFixed(1)}" y="${yTop.toFixed(1)}" width="${wFlange.toFixed(1)}" height="${hFlange.toFixed(1)}" fill="url(#hatchPine)" />
+            <circle cx="${cx}" cy="${yC2.toFixed(1)}" r="3.6" fill="#133c36" />
+            <text x="${(cx + 8).toFixed(1)}" y="${(yC2 + 4).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#133c36">C₂</text>
+          </g>
+
+          <!-- Part 1: Vertical Web -->
+          <g class="svg-interactive" data-inspect="web">
+            <rect x="${xWebL.toFixed(1)}" y="${yWebTop.toFixed(1)}" width="${wWeb.toFixed(1)}" height="${hWeb.toFixed(1)}" fill="rgba(13, 148, 136, 0.14)" stroke="#0d9488" stroke-width="2.2" />
+            <rect x="${xWebL.toFixed(1)}" y="${yWebTop.toFixed(1)}" width="${wWeb.toFixed(1)}" height="${hWeb.toFixed(1)}" fill="url(#hatchTeal)" />
+            <circle cx="${cx}" cy="${yC1.toFixed(1)}" r="3.6" fill="#0d9488" />
+            <text x="${(cx + 8).toFixed(1)}" y="${(yC1 + 4).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0f766e">C₁</text>
+          </g>
+
+          <!-- Neutral Axis Line -->
+          <g class="svg-interactive" data-inspect="na">
+            <line x1="60" y1="${yNA.toFixed(1)}" x2="585" y2="${yNA.toFixed(1)}" stroke="transparent" stroke-width="14" />
+            <line x1="60" y1="${yNA.toFixed(1)}" x2="585" y2="${yNA.toFixed(1)}" stroke="#d95d39" stroke-width="2.3" stroke-dasharray="8 5" />
+            <circle cx="${cx}" cy="${yNA.toFixed(1)}" r="5.5" fill="#d95d39" stroke="#ffffff" stroke-width="1.8" />
+            <rect x="590" y="${(yNA - 9).toFixed(1)}" width="54" height="18" rx="5" fill="#fdf0eb" stroke="#d95d39" stroke-width="1" />
+            <text x="617" y="${(yNA + 4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#d95d39">N.A.</text>
+          </g>
+
+          <!-- Dimension: bf (Top) -->
+          <g>
+            <line x1="${xFlangeL.toFixed(1)}" y1="${(yTop - 16).toFixed(1)}" x2="${xFlangeR.toFixed(1)}" y2="${(yTop - 16).toFixed(1)}" stroke="#133c36" stroke-width="1.3" />
+            <line x1="${xFlangeL.toFixed(1)}" y1="${(yTop - 21).toFixed(1)}" x2="${xFlangeL.toFixed(1)}" y2="${(yTop - 11).toFixed(1)}" stroke="#133c36" stroke-width="1.4" />
+            <line x1="${xFlangeR.toFixed(1)}" y1="${(yTop - 21).toFixed(1)}" x2="${xFlangeR.toFixed(1)}" y2="${(yTop - 11).toFixed(1)}" stroke="#133c36" stroke-width="1.4" />
+            <text x="${cx}" y="${(yTop - 22).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#133c36">b_f = ${fmt(bf, 0)} mm</text>
+          </g>
+
+          <!-- Dimension: bw (Bottom) -->
+          <g>
+            <line x1="${xWebL.toFixed(1)}" y1="${(yBot + 18).toFixed(1)}" x2="${xWebR.toFixed(1)}" y2="${(yBot + 18).toFixed(1)}" stroke="#0f766e" stroke-width="1.3" />
+            <line x1="${xWebL.toFixed(1)}" y1="${(yBot + 13).toFixed(1)}" x2="${xWebL.toFixed(1)}" y2="${(yBot + 23).toFixed(1)}" stroke="#0f766e" stroke-width="1.4" />
+            <line x1="${xWebR.toFixed(1)}" y1="${(yBot + 13).toFixed(1)}" x2="${xWebR.toFixed(1)}" y2="${(yBot + 23).toFixed(1)}" stroke="#0f766e" stroke-width="1.4" />
+            <text x="${cx}" y="${(yBot + 34).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0f766e">b_w = ${fmt(bw, 0)} mm</text>
+          </g>
+
+          <!-- Left Dimension: ybar & c_top -->
+          <g>
+            <line x1="${dimLeftX.toFixed(1)}" y1="${yBot}" x2="${dimLeftX.toFixed(1)}" y2="${yNA.toFixed(1)}" stroke="#d95d39" stroke-width="1.5" />
+            <line x1="${(dimLeftX - 5).toFixed(1)}" y1="${yBot}" x2="${(dimLeftX + 5).toFixed(1)}" y2="${yBot}" stroke="#d95d39" stroke-width="1.5" />
+            <line x1="${(dimLeftX - 5).toFixed(1)}" y1="${yNA.toFixed(1)}" x2="${(dimLeftX + 5).toFixed(1)}" y2="${yNA.toFixed(1)}" stroke="#d95d39" stroke-width="1.5" />
+            <text x="${(dimLeftX - 8).toFixed(1)}" y="${((yBot + yNA) / 2 + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#d95d39">ȳ=${fmt(ybar, 1)}</text>
+
+            <line x1="${dimLeftX.toFixed(1)}" y1="${yNA.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#57534e" stroke-width="1.3" stroke-dasharray="3 2" />
+            <line x1="${(dimLeftX - 5).toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${(dimLeftX + 5).toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#57534e" stroke-width="1.4" />
+            <text x="${(dimLeftX - 8).toFixed(1)}" y="${((yTop + yNA) / 2 + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#57534e">c_t=${fmt(cTop, 1)}</text>
+          </g>
+
+          <!-- Right Dimension: tf and hw -->
+          <g>
+            <line x1="${dimRightX.toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${dimRightX.toFixed(1)}" y2="${yWebTop.toFixed(1)}" stroke="#133c36" stroke-width="1.3" />
+            <line x1="${(dimRightX - 5).toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${(dimRightX + 5).toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#133c36" stroke-width="1.4" />
+            <line x1="${(dimRightX - 5).toFixed(1)}" y1="${yWebTop.toFixed(1)}" x2="${(dimRightX + 5).toFixed(1)}" y2="${yWebTop.toFixed(1)}" stroke="#133c36" stroke-width="1.4" />
+            <text x="${(dimRightX + 8).toFixed(1)}" y="${((yTop + yWebTop) / 2 + 4).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#133c36">t_f=${fmt(tf, 0)}</text>
+
+            <line x1="${dimRightX.toFixed(1)}" y1="${yWebTop.toFixed(1)}" x2="${dimRightX.toFixed(1)}" y2="${yBot}" stroke="#0f766e" stroke-width="1.3" />
+            <line x1="${(dimRightX - 5).toFixed(1)}" y1="${yBot}" x2="${(dimRightX + 5).toFixed(1)}" y2="${yBot}" stroke="#0f766e" stroke-width="1.4" />
+            <text x="${(dimRightX + 8).toFixed(1)}" y="${((yWebTop + yBot) / 2 + 4).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0f766e">h_w=${fmt(hw, 0)}</text>
+          </g>
+        `;
+
+        svgEl.querySelectorAll('[data-inspect]').forEach((el) => {
+          el.addEventListener('click', () => {
+            if (!lastState) return;
+            const k = el.getAttribute('data-inspect');
+            if (k === 'flange') {
+              setInspector('Part 2 — Top Flange', `Dimensions ${fmt(lastState.bf, 0)} × ${fmt(lastState.tf, 0)} mm. Area A₂ = ${fmtComma(lastState.A2)} mm², centroid y₂ = ${fmt(lastState.y2, 2)} mm, parallel-axis offset d₂ = +${fmt(lastState.d2, 2)} mm, total contribution = ${fmt((lastState.Ix2 + lastState.Ad2_2) / 1e6, 2)} ×10⁶ mm⁴.`);
+            } else if (k === 'web') {
+              setInspector('Part 1 — Vertical Web', `Dimensions ${fmt(lastState.bw, 0)} × ${fmt(lastState.hw, 0)} mm. Area A₁ = ${fmtComma(lastState.A1)} mm², centroid y₁ = ${fmt(lastState.y1, 2)} mm, parallel-axis offset d₁ = ${fmt(lastState.d1, 2)} mm, total contribution = ${fmt((lastState.Ix1 + lastState.Ad2_1) / 1e6, 2)} ×10⁶ mm⁴.`);
+            } else if (k === 'na') {
+              setInspector('Composite Neutral Axis (N.A.)', `Located at ȳ = ${fmt(lastState.ybar, 2)} mm above the bottom fiber (${fmt(lastState.cTop, 2)} mm below the top fiber). Total bending stiffness Ix = ${fmt(lastState.Ix / 1e6, 2)} ×10⁶ mm⁴.`);
+            }
+          });
+        });
+      }
+
+      function setInvalidUI(errors) {
+        errorBox.textContent = errors.join(' ');
+        errorBox.classList.add('visible');
+        ['Atot', 'ybar', 'Ix', 'rx'].forEach((id) => {
+          document.getElementById('p3-out-' + id).textContent = '—';
+        });
+        verifyBadge.textContent = '✕ Invalid Section Geometry';
+        verifyBadge.classList.add('error');
+        derivedNote.textContent = 'Fix highlighted cross-section dimensions above.';
+        tableBody.innerHTML = '';
+        stepsEl.innerHTML = `
+          <div class="step-card">
+            <div class="step-num">!</div>
+            <div>
+              <div class="step-title">Input Validation Guardrail Triggered</div>
+              <div class="step-math">${errors.join('<br/>')}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function solveP3() {
+        fields.forEach((k) => setFieldInvalid(k, false));
+
+        const bf = parseFloat(inputs.bf.value);
+        const tf = parseFloat(inputs.tf.value);
+        const bw = parseFloat(inputs.bw.value);
+        const hw = parseFloat(inputs.hw.value);
+
+        const errors = [];
+        if (!Number.isFinite(bf) || bf <= 0) { setFieldInvalid('bf', true); errors.push('Flange width b_f must be > 0 mm.'); }
+        if (!Number.isFinite(tf) || tf <= 0) { setFieldInvalid('tf', true); errors.push('Flange thickness t_f must be > 0 mm.'); }
+        if (!Number.isFinite(bw) || bw <= 0) { setFieldInvalid('bw', true); errors.push('Web thickness b_w must be > 0 mm.'); }
+        if (!Number.isFinite(hw) || hw <= 0) { setFieldInvalid('hw', true); errors.push('Web height h_w must be > 0 mm.'); }
+        if (Number.isFinite(bf) && Number.isFinite(bw) && bf < bw) {
+          setFieldInvalid('bf', true);
+          setFieldInvalid('bw', true);
+          errors.push('For a valid T-section, flange width b_f must be ≥ web thickness b_w.');
+        }
+
+        if (errors.length > 0) {
+          lastState = null;
+          setInvalidUI(errors);
+          return;
+        }
+
+        errorBox.classList.remove('visible');
+
+        const H = hw + tf;
+
+        // Part 1: Web
+        const A1 = bw * hw;
+        const y1 = hw / 2;
+        const Ix1 = (bw * Math.pow(hw, 3)) / 12;
+
+        // Part 2: Flange
+        const A2 = bf * tf;
+        const y2 = hw + tf / 2;
+        const Ix2 = (bf * Math.pow(tf, 3)) / 12;
+
+        // Composite Centroid
+        const Atot = A1 + A2;
+        const Q0 = A1 * y1 + A2 * y2;
+        const ybar = Q0 / Atot;
+        const cTop = H - ybar;
+
+        // Parallel-Axis Theorem
+        const d1 = y1 - ybar;
+        const d2 = y2 - ybar;
+        const Ad2_1 = A1 * d1 * d1;
+        const Ad2_2 = A2 * d2 * d2;
+
+        const Ix = (Ix1 + Ad2_1) + (Ix2 + Ad2_2);
+        const rx = Math.sqrt(Ix / Atot);
+        const Stop = Ix / cTop;
+        const Sbot = Ix / ybar;
+
+        // Centroid static balance check: sum(Ai * di) must be 0
+        const balanceChk = A1 * d1 + A2 * d2;
+
+        lastState = { bf, tf, bw, hw, H, A1, y1, Ix1, A2, y2, Ix2, Atot, Q0, ybar, cTop, d1, d2, Ad2_1, Ad2_2, Ix, rx, Stop, Sbot, balanceChk };
+
+        // Update KPI cards
+        document.getElementById('p3-out-Atot').textContent = `${fmtComma(Atot, 0)} mm²`;
+        document.getElementById('p3-out-Atot-sub').textContent = `A₁ = ${fmtComma(A1, 0)} + A₂ = ${fmtComma(A2, 0)}`;
+        document.getElementById('p3-out-ybar').textContent = `${fmt(ybar, 2)} mm`;
+        document.getElementById('p3-out-ybar-sub').textContent = `c_top = ${fmt(cTop, 2)} mm from top`;
+        document.getElementById('p3-out-Ix').textContent = `${fmt(Ix / 1e6, 2)} ×10⁶ mm⁴`;
+        document.getElementById('p3-out-Ix-sub').textContent = `${fmtComma(Ix, 0)} mm⁴`;
+        document.getElementById('p3-out-rx').textContent = `${fmt(rx, 2)} mm`;
+
+        verifyBadge.classList.remove('error');
+        verifyBadge.textContent = `✓ Centroid Balance: Σ(A_i·d_i) = ${fmt(Math.abs(balanceChk), 2)} mm³`;
+
+        derivedNote.innerHTML = `Total Depth H = ${fmt(H, 1)} mm · c_top = ${fmt(cTop, 2)} mm · c_bot = ${fmt(ybar, 2)} mm<br/>Elastic Section Moduli: S_top = ${fmt(Stop / 1e3, 1)} ×10³ mm³ · S_bot = ${fmt(Sbot / 1e3, 1)} ×10³ mm³`;
+
+        // Populate Table
+        tableBody.innerHTML = `
+          <tr>
+            <td>Part 1: Web (${fmt(bw, 0)}×${fmt(hw, 0)})</td>
+            <td>${fmtComma(A1, 0)}</td>
+            <td>${fmt(y1, 2)}</td>
+            <td>${fmt(d1, 2)}</td>
+            <td>${fmt(Ix1 / 1e6, 3)}</td>
+            <td>${fmt(Ad2_1 / 1e6, 3)}</td>
+          </tr>
+          <tr>
+            <td>Part 2: Flange (${fmt(bf, 0)}×${fmt(tf, 0)})</td>
+            <td>${fmtComma(A2, 0)}</td>
+            <td>${fmt(y2, 2)}</td>
+            <td>+${fmt(d2, 2)}</td>
+            <td>${fmt(Ix2 / 1e6, 3)}</td>
+            <td>${fmt(Ad2_2 / 1e6, 3)}</td>
+          </tr>
+          <tr>
+            <td>Composite Total</td>
+            <td>${fmtComma(Atot, 0)}</td>
+            <td>ȳ = ${fmt(ybar, 2)}</td>
+            <td>Σ(Ad) = ${fmt(balanceChk, 2)}</td>
+            <td>${fmt((Ix1 + Ix2) / 1e6, 3)}</td>
+            <td>${fmt((Ad2_1 + Ad2_2) / 1e6, 3)}</td>
+          </tr>
+        `;
+
+        stepsEl.innerHTML = `
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div>
+              <div class="step-title">Sub-Area Areas &amp; Individual Centroid Heights (from Bottom Datum y = 0)</div>
+              <div class="step-math">
+                Web (Part 1): A₁ = (${fmt(bw, 1)})(${fmt(hw, 1)}) = ${fmtComma(A1, 0)} mm², &nbsp;y₁ = ${fmt(hw, 1)} / 2 = ${fmt(y1, 2)} mm<br/>
+                Flange (Part 2): A₂ = (${fmt(bf, 1)})(${fmt(tf, 1)}) = ${fmtComma(A2, 0)} mm², &nbsp;y₂ = ${fmt(hw, 1)} + ${fmt(tf, 1)} / 2 = ${fmt(y2, 2)} mm<br/>
+                Total Area: A = A₁ + A₂ = <span class="hl-result">${fmtComma(Atot, 0)} mm²</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div>
+              <div class="step-title">Composite Neutral Axis Height (ȳ = Σ(A_i·y_i) / ΣA_i)</div>
+              <div class="step-math">
+                Σ(A_i·y_i) = (${fmtComma(A1, 0)})(${fmt(y1, 2)}) + (${fmtComma(A2, 0)})(${fmt(y2, 2)}) = ${fmtComma(Q0, 0)} mm³<br/>
+                ȳ = ${fmtComma(Q0, 0)} / ${fmtComma(Atot, 0)} = <span class="hl-result">${fmt(ybar, 3)} mm</span> &nbsp;(c_top = H − ȳ = ${fmt(cTop, 3)} mm)
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div>
+              <div class="step-title">Individual Centroidal Moments of Inertia (I_xi = b·h³ / 12)</div>
+              <div class="step-math">
+                I_x1 = (${fmt(bw, 1)})(${fmt(hw, 1)})³ / 12 = ${fmt(Ix1 / 1e6, 3)} ×10⁶ mm⁴<br/>
+                I_x2 = (${fmt(bf, 1)})(${fmt(tf, 1)})³ / 12 = ${fmt(Ix2 / 1e6, 3)} ×10⁶ mm⁴
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div>
+              <div class="step-title">Parallel-Axis Theorem (I_x = Σ[I_xi + A_i·d_i²])</div>
+              <div class="step-math">
+                d₁ = y₁ − ȳ = ${fmt(d1, 3)} mm &nbsp;⇒&nbsp; A₁·d₁² = ${fmt(Ad2_1 / 1e6, 3)} ×10⁶ mm⁴<br/>
+                d₂ = y₂ − ȳ = +${fmt(d2, 3)} mm &nbsp;⇒&nbsp; A₂·d₂² = ${fmt(Ad2_2 / 1e6, 3)} ×10⁶ mm⁴<br/>
+                I_x = (${fmt(Ix1 / 1e6, 3)} + ${fmt(Ad2_1 / 1e6, 3)}) + (${fmt(Ix2 / 1e6, 3)} + ${fmt(Ad2_2 / 1e6, 3)}) = <span class="hl-result">${fmt(Ix / 1e6, 3)} ×10⁶ mm⁴</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">05</div>
+            <div>
+              <div class="step-title">Derived Flexural Metrics (Section Moduli &amp; Radius of Gyration)</div>
+              <div class="step-math">
+                S_top = I_x / c_top = ${fmt(Stop / 1e3, 2)} ×10³ mm³ &nbsp;|&nbsp; S_bot = I_x / ȳ = ${fmt(Sbot / 1e3, 2)} ×10³ mm³<br/>
+                r_x = √(I_x / A) = <span class="hl-result">${fmt(rx, 3)} mm</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        renderSVG(lastState);
+      }
+
+      fields.forEach((k) => {
+        inputs[k].addEventListener('input', () => {
+          const v = parseFloat(inputs[k].value);
+          if (Number.isFinite(v)) ranges[k].value = v;
+          presetBtns.forEach((b) => b.classList.remove('active'));
+          solveP3();
+        });
+        ranges[k].addEventListener('input', () => {
+          inputs[k].value = ranges[k].value;
+          presetBtns.forEach((b) => b.classList.remove('active'));
+          solveP3();
+        });
+      });
+
+      function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        fields.forEach((k) => {
+          inputs[k].value = p[k];
+          ranges[k].value = p[k];
+        });
+        presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+        solveP3();
+      }
+
+      presetBtns.forEach((btn) => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+      document.getElementById('p3-reset').addEventListener('click', () => applyPreset('default'));
+
+      window.solveP3 = solveP3;
+      solveP3();
+    })();
+  </script>
+</body>
+</html>

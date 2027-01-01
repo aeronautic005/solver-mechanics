@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive Civil Engineering Problem Solver Studio — Standalone SI-unit calculators with live parametric SVG schematics and step-by-step derivations." />
+  <title>StructLab — Interactive Engineering Problem Solver Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f6f4ee;
+      --bg-grid: #e7e2d7;
+      --surface: #ffffff;
+      --surface-soft: #faf8f3;
+      --border: #e2ddd3;
+      --border-strong: #cfc8ba;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --ink-faint: #78716c;
+      --pine: #133c36;
+      --pine-mid: #1d554d;
+      --pine-soft: #e6f0ee;
+      --copper: #d95d39;
+      --copper-soft: #fdf0eb;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 12px 32px rgba(19, 60, 54, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(var(--bg-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Sticky Top Studio Rail */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 238, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--pine);
+      color: #f6f4ee;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(19, 60, 54, 0.22);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--pine);
+    }
+
+    .nav-pill.badge-accent {
+      background: var(--pine);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .nav-pill.badge-accent:hover {
+      background: var(--pine-mid);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    /* Asymmetric Editorial Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 40px;
+    }
+
+    .hero-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle at top right, rgba(217, 93, 57, 0.1), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--copper);
+      background: var(--copper-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--copper);
+    }
+
+    .hero-main h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .hero-main p {
+      font-size: 15.5px;
+      color: var(--ink-muted);
+      max-width: 60ch;
+      margin-bottom: 24px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .spec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--pine);
+      font-weight: 500;
+    }
+
+    /* Hero Stats / Blueprint Summary Panel */
+    .hero-side {
+      background: var(--pine);
+      color: #f6f4ee;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-side::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+    }
+
+    .hero-side-top {
+      position: relative;
+      z-index: 1;
+    }
+
+    .side-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9bc4bd;
+      margin-bottom: 12px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .metric-val.accent { color: #f6a186; }
+
+    .metric-desc {
+      font-size: 12px;
+      color: #bdd8d3;
+      margin-top: 4px;
+    }
+
+    .hero-side-foot {
+      position: relative;
+      z-index: 1;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      color: #d6e7e4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #7ee3d6;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.7);
+    }
+
+    /* Filter & Search Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+    }
+
+    .filter-btn.active {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(19, 60, 54, 0.2);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--pine);
+      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+
+    /* Solver Cards Grid */
+    .solver-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .solver-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .solver-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--pine);
+    }
+
+    .card-preview {
+      height: 178px;
+      background-color: var(--surface-soft);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card-id-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--pine);
+      color: #ffffff;
+    }
+
+    .card-topic-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .card-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-body h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .card-body p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .formula-strip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--pine);
+      background: var(--pine-soft);
+      padding: 8px 11px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .units-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+
+    .launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--pine);
+      color: #ffffff;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .solver-card:hover .launch-btn {
+      background: var(--copper);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--ink-muted);
+      margin-bottom: 44px;
+    }
+
+    /* Compliance / Practice Reference Matrix */
+    .standards-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .standards-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .standards-header h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .standards-header span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .index-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .mono-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: var(--pine);
+    }
+
+    .pill-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-faint);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .solver-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .solver-grid { grid-template-columns: 1fr; }
+      .hero-main { padding: 26px; }
+      .topbar-inner { padding: 12px 16px; }
+      .container { padding: 24px 16px 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">SL</div>
+        <div class="brand-text">
+          <h1>StructLab Studio</h1>
+          <span>Interactive Engineering Problem Solvers · Practice Edition</span>
+        </div>
+      </a>
+      <nav class="nav-pills" aria-label="Quick solver links">
+        <a class="nav-pill" href="solvers/ce3102-beam-reactions-p1-practice.html">P1 · Beam</a>
+        <a class="nav-pill" href="solvers/ce3102-plane-truss-p2-practice.html">P2 · Truss</a>
+        <a class="nav-pill" href="solvers/ce3102-composite-centroid-p3-practice.html">P3 · Section</a>
+        <span class="nav-pill badge-accent">SI UNITS</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Statics &amp; Mechanics Workbench
+        </div>
+        <h2>Parametric Civil Engineering Solvers, Built to Inspect Live.</h2>
+        <p>
+          A self-contained suite of three standalone interactive solvers covering beam equilibrium,
+          plane truss member forces, and composite cross-section properties. Every file pairs a
+          live-scaling SVG drafting diagram with instant step-by-step SI derivations and strict input validation.
+        </p>
+        <div class="hero-tags">
+          <span class="spec-chip">100% Standalone HTML</span>
+          <span class="spec-chip">Live Parametric &lt;svg&gt;</span>
+          <span class="spec-chip">Zero-NaN Validation</span>
+          <span class="spec-chip">Matching IDs (P1–P3)</span>
+        </div>
+      </div>
+
+      <aside class="hero-side" aria-label="Project specifications">
+        <div class="hero-side-top">
+          <div class="side-label">Studio Telemetry</div>
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-val">03</div>
+              <div class="metric-desc">Coded Solvers</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val accent">3</div>
+              <div class="metric-desc">Distinct Topics</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">SI</div>
+              <div class="metric-desc">kN · m · mm · deg</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">0</div>
+              <div class="metric-desc">Build Dependencies</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-side-foot">
+          <span>GitHub Pages Ready</span>
+          <span class="status-dot">All Systems Verified</span>
+        </div>
+      </aside>
+    </section>
+
+    <section aria-label="Filter solvers">
+      <div class="toolbar">
+        <div class="filter-group" role="tablist" aria-label="Filter by topic">
+          <button class="filter-btn active" data-filter="all" type="button">All Topics (3)</button>
+          <button class="filter-btn" data-filter="equilibrium" type="button">Beam Equilibrium</button>
+          <button class="filter-btn" data-filter="truss" type="button">Structural Trusses</button>
+          <button class="filter-btn" data-filter="section" type="button">Section Properties</button>
+        </div>
+        <label class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="solver-search" type="search" placeholder="Search P1, truss, centroid, UDL..." aria-label="Search solvers" />
+        </label>
+      </div>
+
+      <div class="solver-grid" id="solver-grid">
+        <!-- P1 Card -->
+        <article class="solver-card" data-topic="equilibrium" data-keywords="p1 beam reactions simply supported inclined load udl distributed equilibrium pin roller statics">
+          <div class="card-preview">
+            <span class="card-id-badge">P1</span>
+            <span class="card-topic-badge">Equilibrium</span>
+            <svg viewBox="0 0 260 120" width="230" height="110" aria-hidden="true">
+              <!-- UDL block -->
+              <rect x="42" y="54" width="110" height="18" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="1.5" />
+              <line x1="60" y1="54" x2="60" y2="70" stroke="#0d9488" stroke-width="1.3" />
+              <line x1="96" y1="54" x2="96" y2="70" stroke="#0d9488" stroke-width="1.3" />
+              <line x1="132" y1="54" x2="132" y2="70" stroke="#0d9488" stroke-width="1.3" />
+              <!-- Inclined load -->
+              <line x1="196" y1="24" x2="174" y2="68" stroke="#d95d39" stroke-width="2.6" stroke-linecap="round" />
+              <polygon points="172,72 172,62 181,66" fill="#d95d39" />
+              <!-- Beam -->
+              <rect x="42" y="72" width="176" height="10" rx="2" fill="#133c36" />
+              <!-- Pin A -->
+              <polygon points="42,82 32,98 52,98" fill="#1d554d" />
+              <!-- Roller B -->
+              <polygon points="218,82 209,94 227,94" fill="#1d554d" />
+              <circle cx="214" cy="97.5" r="3" fill="#57534e" />
+              <circle cx="222" cy="97.5" r="3" fill="#57534e" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Simply Supported Beam Reactions</h3>
+            <p>
+              Compute pin and roller support reactions under a combined inclined concentrated force
+              and partial or full-span uniformly distributed load.
+            </p>
+            <div class="formula-strip">ΣFx = 0 · ΣMA = 0 · ΣFy = 0</div>
+            <div class="card-footer">
+              <span class="units-meta">kN · kN/m · m · deg</span>
+              <a class="launch-btn" href="solvers/ce3102-beam-reactions-p1-practice.html">Open P1 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- P2 Card -->
+        <article class="solver-card" data-topic="truss" data-keywords="p2 plane truss method of joints tension compression zero force member axial structural analysis">
+          <div class="card-preview">
+            <span class="card-id-badge">P2</span>
+            <span class="card-topic-badge">Truss Analysis</span>
+            <svg viewBox="0 0 260 120" width="230" height="110" aria-hidden="true">
+              <!-- Compression members -->
+              <line x1="42" y1="92" x2="128" y2="28" stroke="#d95d39" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="128" y1="28" x2="218" y2="92" stroke="#d95d39" stroke-width="3.2" stroke-linecap="round" />
+              <!-- Tension members -->
+              <line x1="42" y1="92" x2="128" y2="92" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="128" y1="92" x2="218" y2="92" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="128" y1="28" x2="128" y2="92" stroke="#0d9488" stroke-width="2.8" stroke-dasharray="4 3" />
+              <!-- Joints -->
+              <circle cx="42" cy="92" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
+              <circle cx="128" cy="28" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
+              <circle cx="128" cy="92" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
+              <circle cx="218" cy="92" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
+              <!-- Top vertical load -->
+              <line x1="128" y1="6" x2="128" y2="21" stroke="#133c36" stroke-width="2.2" />
+              <polygon points="128,23 124,16 132,16" fill="#133c36" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Plane Truss — Method of Joints</h3>
+            <p>
+              Analyze a 5-member asymmetric determinate truss under vertical and lateral joint loads
+              with live Tension, Compression, and Zero-Force color coding.
+            </p>
+            <div class="formula-strip">F_AB · F_AC · F_BC · F_CD · F_BD</div>
+            <div class="card-footer">
+              <span class="units-meta">kN · m · deg · T/C</span>
+              <a class="launch-btn" href="solvers/ce3102-plane-truss-p2-practice.html">Open P2 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- P3 Card -->
+        <article class="solver-card" data-topic="section" data-keywords="p3 composite centroid t-section t-beam moment of inertia parallel axis neutral axis area mm">
+          <div class="card-preview">
+            <span class="card-id-badge">P3</span>
+            <span class="card-topic-badge">Section Properties</span>
+            <svg viewBox="0 0 260 120" width="230" height="110" aria-hidden="true">
+              <!-- Top flange -->
+              <rect x="64" y="20" width="132" height="22" fill="rgba(19,60,54,0.18)" stroke="#133c36" stroke-width="2" />
+              <!-- Web -->
+              <rect x="114" y="42" width="32" height="62" fill="rgba(13,148,136,0.18)" stroke="#0d9488" stroke-width="2" />
+              <!-- Neutral Axis -->
+              <line x1="42" y1="54" x2="218" y2="54" stroke="#d95d39" stroke-width="2" stroke-dasharray="6 4" />
+              <circle cx="130" cy="54" r="4.5" fill="#d95d39" />
+              <text x="196" y="49" fill="#d95d39" font-family="monospace" font-size="10" font-weight="700">N.A.</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Composite T-Section Centroid &amp; Ix</h3>
+            <p>
+              Calculate the neutral axis height, parallel-axis moment of inertia, section moduli, and
+              radius of gyration for a parametric flanged T-section.
+            </p>
+            <div class="formula-strip">ȳ = Σ(Ai·yi)/ΣAi · Ix = Σ(Ii + Ai·di²)</div>
+            <div class="card-footer">
+              <span class="units-meta">mm · mm² · 10⁶ mm⁴</span>
+              <a class="launch-btn" href="solvers/ce3102-composite-centroid-p3-practice.html">Open P3 →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        No problem solvers match your current filter or search term. Try clearing the search box.
+      </div>
+    </section>
+
+    <!-- Problem Index Reference Table -->
+    <section class="standards-panel" aria-label="Problem set index">
+      <div class="standards-header">
+        <h3>Coded Solver Registry &amp; Naming Map</h3>
+        <span>Aligned with Problem ID &amp; Standalone File Standards</span>
+      </div>
+      <div class="index-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Topic &amp; Problem</th>
+              <th>Standalone File</th>
+              <th>DOM / JS Prefix</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono-code">P1</span></td>
+              <td>Simply Supported Beam — Inclined Point Load + UDL</td>
+              <td><a href="solvers/ce3102-beam-reactions-p1-practice.html" class="mono-code">ce3102-beam-reactions-p1-practice.html</a></td>
+              <td><span class="mono-code">#solver-p1 · solveP1()</span></td>
+              <td><span class="pill-ok">● Coded &amp; Live</span></td>
+            </tr>
+            <tr>
+              <td><span class="mono-code">P2</span></td>
+              <td>Plane Truss — 5-Member Method of Joints</td>
+              <td><a href="solvers/ce3102-plane-truss-p2-practice.html" class="mono-code">ce3102-plane-truss-p2-practice.html</a></td>
+              <td><span class="mono-code">#solver-p2 · solveP2()</span></td>
+              <td><span class="pill-ok">● Coded &amp; Live</span></td>
+            </tr>
+            <tr>
+              <td><span class="mono-code">P3</span></td>
+              <td>Composite T-Section — Centroid &amp; Moment of Inertia</td>
+              <td><a href="solvers/ce3102-composite-centroid-p3-practice.html" class="mono-code">ce3102-composite-centroid-p3-practice.html</a></td>
+              <td><span class="mono-code">#solver-p3 · solveP3()</span></td>
+              <td><span class="pill-ok">● Coded &amp; Live</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>StructLab Studio — Interactive Engineering Problem Solver Practice Build</span>
+    <span>Pure HTML · CSS · SVG · Vanilla JS (SI Units)</span>
+  </footer>
+
+  <script>
+    (function () {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const searchInput = document.getElementById('solver-search');
+      const cards = Array.from(document.querySelectorAll('.solver-card'));
+      const emptyState = document.getElementById('empty-state');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const topic = card.dataset.topic;
+          const keywords = card.dataset.keywords || '';
+          const title = card.querySelector('h3').textContent.toLowerCase();
+          const matchesTopic = activeFilter === 'all' || topic === activeFilter;
+          const matchesQuery = !query || keywords.includes(query) || title.includes(query);
+
+          const show = matchesTopic && matchesQuery;
+          card.style.display = show ? 'flex' : 'none';
+          if (show) visibleCount += 1;
+        });
+
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body>
+</html>

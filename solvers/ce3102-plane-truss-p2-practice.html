@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Problem P2: Standalone interactive solver for a 5-Member Determinate Plane Truss using the Method of Joints (SI units)." />
+  <title>Problem P2: Plane Truss Method of Joints — StructLab Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f6f4ee;
+      --bg-grid: #e7e2d7;
+      --surface: #ffffff;
+      --surface-soft: #faf8f3;
+      --border: #e2ddd3;
+      --border-strong: #cfc8ba;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --ink-faint: #78716c;
+      --pine: #133c36;
+      --pine-mid: #1d554d;
+      --pine-soft: #e6f0ee;
+      --copper: #d95d39;
+      --copper-soft: #fdf0eb;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --slate: #64748b;
+      --slate-soft: #f1f5f9;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 238, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--pine);
+      transition: all 0.16s ease;
+    }
+
+    .back-link:hover { border-color: var(--pine); background: var(--pine-soft); }
+
+    .id-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--pine);
+      color: #ffffff;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .action-btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .action-btn:hover { border-color: var(--pine); color: var(--pine); }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 24px 68px;
+    }
+
+    .solver-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .solver-header {
+      padding: 26px 30px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+    }
+
+    .solver-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .solver-subtitle { font-size: 14px; color: var(--ink-muted); }
+
+    .sign-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pine);
+      background: var(--pine-soft);
+      border: 1px solid #cce0dc;
+      padding: 8px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stage-panel {
+      padding: 24px 28px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .leg {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leg-swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .svg-frame {
+      background-color: var(--surface-soft);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    #p2-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .svg-interactive { cursor: pointer; transition: opacity 0.15s ease; }
+    .svg-interactive:hover { opacity: 0.78; }
+
+    .inspector-bar {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .inspector-bar strong { color: var(--ink); }
+
+    .controls-panel {
+      padding: 24px 28px;
+      background: #fcfbf8;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .preset-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-btn:hover { border-color: var(--pine); color: var(--pine); }
+    .preset-btn.active { background: var(--pine); border-color: var(--pine); color: #ffffff; }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .field:focus-within {
+      border-color: var(--pine);
+      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.09);
+    }
+
+    .field.invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-input-row { display: flex; align-items: center; gap: 8px; }
+
+    .field-input-row input[type="number"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .unit-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--pine);
+      background: var(--pine-soft);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .field input[type="range"] {
+      width: 100%;
+      margin-top: 8px;
+      accent-color: var(--pine);
+      cursor: pointer;
+    }
+
+    .validation-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .validation-banner.visible { display: block; }
+
+    .derived-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    /* Results Band */
+    .results-section {
+      padding: 24px 28px;
+      background: var(--pine);
+      color: #f6f4ee;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .results-head h2 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .verify-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.16);
+      color: #7ee3d6;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+
+    .verify-pill.error {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fecdd3;
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    .reactions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .members-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 13px;
+      padding: 14px 15px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: #bfd8d3;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .state-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .state-T { background: rgba(45, 212, 191, 0.2); color: #7ee3d6; }
+    .state-C { background: rgba(217, 93, 57, 0.28); color: #fdb59d; }
+    .state-Z { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+
+    /* Steps Section */
+    .steps-section { padding: 28px 30px 34px; }
+
+    .steps-section h2 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .step-timeline { display: flex; flex-direction: column; gap: 12px; }
+
+    .step-card {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      align-items: start;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--pine-soft);
+      color: var(--pine);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pine);
+      margin-bottom: 4px;
+    }
+
+    .step-math {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .hl-T {
+      display: inline-block;
+      background: var(--teal-soft);
+      color: #0f766e;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .hl-C {
+      display: inline-block;
+      background: var(--copper-soft);
+      color: var(--copper);
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .hl-Z {
+      display: inline-block;
+      background: var(--slate-soft);
+      color: var(--slate);
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1020px) {
+      .workbench { grid-template-columns: 1fr; }
+      .stage-panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .members-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 620px) {
+      .input-grid, .reactions-row, .members-row { grid-template-columns: 1fr; }
+      .solver-header, .stage-panel, .controls-panel, .results-section, .steps-section { padding: 18px; }
+    }
+
+    @media print {
+      .topbar, .preset-row, input[type="range"] { display: none !important; }
+      body { background: #ffffff; }
+      .solver-shell { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="back-link" href="../index.html">← All Solvers</a>
+        <span class="id-tag">P2</span>
+        <span style="font-size:13px; color:var(--ink-muted); font-weight:600;">Structural Analysis — Plane Trusses</span>
+      </div>
+      <div class="topbar-right">
+        <button class="action-btn" type="button" id="p2-reset">Reset Default</button>
+        <button class="action-btn" type="button" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="solver-shell" id="solver-p2" aria-labelledby="p2-heading">
+      <div class="solver-header">
+        <div>
+          <h1 id="p2-heading">Problem P2: Plane Truss — Method of Joints</h1>
+          <p class="solver-subtitle">
+            Determinate 5-member asymmetric truss (2j = m + r ⇒ 8 = 5 + 3) under vertical &amp; lateral joint loads · SI Units
+          </p>
+        </div>
+        <div class="sign-badge">+T Tension · −C Compression · 0 Zero-Force</div>
+      </div>
+
+      <div class="workbench">
+        <!-- Left: Live Parametric Truss SVG -->
+        <div class="stage-panel">
+          <div class="panel-kicker">
+            <span>Color-Coded Axial Force Schematic</span>
+            <div class="legend-pills">
+              <span class="leg"><span class="leg-swatch" style="background:#0d9488;"></span>Tension (T)</span>
+              <span class="leg"><span class="leg-swatch" style="background:#d95d39;"></span>Compression (C)</span>
+              <span class="leg"><span class="leg-swatch" style="background:#94a3b8;"></span>Zero-Force (0)</span>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg id="p2-svg" viewBox="0 0 640 350" role="img" aria-label="Color-coded free-body diagram of 5-member plane truss"></svg>
+          </div>
+          <div class="inspector-bar" id="p2-inspector">
+            <span><strong>Inspector:</strong> Click any truss member (AB, AC, BC, CD, BD) or joint (A, B, C, D) to inspect its axial state and geometry.</span>
+          </div>
+        </div>
+
+        <!-- Right: Inputs -->
+        <div class="controls-panel">
+          <div class="panel-kicker">
+            <span>Truss Geometry &amp; Joint Loads (SI)</span>
+            <span>Live Update</span>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Preset truss cases">
+            <button class="preset-btn active" type="button" data-preset="default">Asymmetric Default</button>
+            <button class="preset-btn" type="button" data-preset="zeroforce">Zero-Force Member</button>
+            <button class="preset-btn" type="button" data-preset="wind">Heavy Lateral Wind</button>
+          </div>
+
+          <div class="validation-banner" id="p2-error" role="alert"></div>
+
+          <div class="input-grid">
+            <div class="field" id="field-p2-L1">
+              <label for="p2-L1">Left Bay Span L₁ (A–C)</label>
+              <div class="field-input-row">
+                <input id="p2-L1" type="number" step="0.2" min="0.5" value="4.0" />
+                <span class="unit-chip">m</span>
+              </div>
+              <input id="p2-L1-range" type="range" min="1" max="10" step="0.2" value="4.0" aria-label="Left Bay Span slider" />
+            </div>
+
+            <div class="field" id="field-p2-L2">
+              <label for="p2-L2">Right Bay Span L₂ (C–D)</label>
+              <div class="field-input-row">
+                <input id="p2-L2" type="number" step="0.2" min="0.5" value="3.0" />
+                <span class="unit-chip">m</span>
+              </div>
+              <input id="p2-L2-range" type="range" min="1" max="10" step="0.2" value="3.0" aria-label="Right Bay Span slider" />
+            </div>
+
+            <div class="field" id="field-p2-H">
+              <label for="p2-H">Truss Height H (C–B)</label>
+              <div class="field-input-row">
+                <input id="p2-H" type="number" step="0.2" min="0.5" value="3.0" />
+                <span class="unit-chip">m</span>
+              </div>
+              <input id="p2-H-range" type="range" min="1" max="8" step="0.2" value="3.0" aria-label="Truss Height slider" />
+            </div>
+
+            <div class="field" id="field-p2-PB">
+              <label for="p2-PB">Vertical Load at B (P_B ↓)</label>
+              <div class="field-input-row">
+                <input id="p2-PB" type="number" step="1" min="0" value="30" />
+                <span class="unit-chip">kN</span>
+              </div>
+              <input id="p2-PB-range" type="range" min="0" max="80" step="1" value="30" aria-label="Vertical Load at B slider" />
+            </div>
+
+            <div class="field" id="field-p2-HB">
+              <label for="p2-HB">Lateral Wind at B (H_B →)</label>
+              <div class="field-input-row">
+                <input id="p2-HB" type="number" step="1" min="-50" max="50" value="12" />
+                <span class="unit-chip">kN</span>
+              </div>
+              <input id="p2-HB-range" type="range" min="-40" max="40" step="1" value="12" aria-label="Lateral Load at B slider" />
+            </div>
+
+            <div class="field" id="field-p2-PC">
+              <label for="p2-PC">Bottom Load at C (P_C ↓)</label>
+              <div class="field-input-row">
+                <input id="p2-PC" type="number" step="1" min="0" value="10" />
+                <span class="unit-chip">kN</span>
+              </div>
+              <input id="p2-PC-range" type="range" min="0" max="60" step="1" value="10" aria-label="Vertical Load at C slider" />
+            </div>
+          </div>
+
+          <div class="derived-note" id="p2-derived-note">
+            Total Span L = 7.00 m · Inclination α = 36.87° (AB = 5.00 m) · β = 45.00° (BD = 4.24 m)
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Band -->
+      <div class="results-section">
+        <div class="results-head">
+          <h2>Support Reactions &amp; Member Axial Forces</h2>
+          <span class="verify-pill" id="p2-verify">✓ Joint B Check: ΣFx = 0.000, ΣFy = 0.000 kN</span>
+        </div>
+
+        <div class="reactions-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Pin A Horizontal (Ax)</div>
+            <div class="kpi-value" id="p2-out-Ax">12.00 kN ←</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pin A Vertical (Ay)</div>
+            <div class="kpi-value" id="p2-out-Ay">12.00 kN ↑</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Roller D Vertical (Dy)</div>
+            <div class="kpi-value" id="p2-out-Dy">28.00 kN ↑</div>
+          </div>
+        </div>
+
+        <div class="members-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Member AB</div>
+            <div class="kpi-value" id="p2-out-FAB">20.00 kN</div>
+            <span class="state-badge state-C" id="p2-tag-FAB">COMPRESSION</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Member AC</div>
+            <div class="kpi-value" id="p2-out-FAC">28.00 kN</div>
+            <span class="state-badge state-T" id="p2-tag-FAC">TENSION</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Member BC</div>
+            <div class="kpi-value" id="p2-out-FBC">10.00 kN</div>
+            <span class="state-badge state-T" id="p2-tag-FBC">TENSION</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Member CD</div>
+            <div class="kpi-value" id="p2-out-FCD">28.00 kN</div>
+            <span class="state-badge state-T" id="p2-tag-FCD">TENSION</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Member BD</div>
+            <div class="kpi-value" id="p2-out-FBD">39.60 kN</div>
+            <span class="state-badge state-C" id="p2-tag-FBD">COMPRESSION</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Rail -->
+      <div class="steps-section">
+        <h2>Step-by-Step Method of Joints Derivation</h2>
+        <div class="step-timeline" id="p2-steps"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        default:   { L1: 4.0, L2: 3.0, H: 3.0, PB: 30, HB: 12, PC: 10 },
+        zeroforce: { L1: 4.0, L2: 4.0, H: 3.0, PB: 24, HB: 0,  PC: 0  },
+        wind:      { L1: 3.0, L2: 5.0, H: 4.0, PB: 10, HB: 28, PC: 5  }
+      };
+
+      const fields = ['L1', 'L2', 'H', 'PB', 'HB', 'PC'];
+      const inputs = {};
+      const ranges = {};
+      fields.forEach((k) => {
+        inputs[k] = document.getElementById('p2-' + k);
+        ranges[k] = document.getElementById('p2-' + k + '-range');
+      });
+
+      const errorBox = document.getElementById('p2-error');
+      const derivedNote = document.getElementById('p2-derived-note');
+      const verifyBadge = document.getElementById('p2-verify');
+      const stepsEl = document.getElementById('p2-steps');
+      const svgEl = document.getElementById('p2-svg');
+      const inspectorEl = document.getElementById('p2-inspector');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      let lastState = null;
+
+      function fmt(val, dec = 2) {
+        if (!Number.isFinite(val)) return '—';
+        const c = Math.abs(val) < 1e-9 ? 0 : val;
+        return c.toFixed(dec);
+      }
+
+      function dirH(v) { return Math.abs(v) < 1e-6 ? '·' : (v > 0 ? '→' : '←'); }
+      function dirV(v) { return Math.abs(v) < 1e-6 ? '·' : (v > 0 ? '↑' : '↓'); }
+
+      function memberMeta(force) {
+        if (Math.abs(force) < 1e-5) {
+          return { code: '0', label: 'ZERO-FORCE', color: '#94a3b8', dash: '6 4', hlClass: 'hl-Z', badgeClass: 'state-Z' };
+        }
+        if (force > 0) {
+          return { code: 'T', label: 'TENSION', color: '#0d9488', dash: '', hlClass: 'hl-T', badgeClass: 'state-T' };
+        }
+        return { code: 'C', label: 'COMPRESSION', color: '#d95d39', dash: '', hlClass: 'hl-C', badgeClass: 'state-C' };
+      }
+
+      function setFieldInvalid(key, bad) {
+        const el = document.getElementById('field-p2-' + key);
+        if (el) el.classList.toggle('invalid', bad);
+      }
+
+      function setInspector(title, text) {
+        inspectorEl.innerHTML = `<span><strong>${title}:</strong> ${text}</span>`;
+      }
+
+      function renderSVG(st) {
+        const { L1, L2, H, L, PB, HB, PC, Ax, Ay, Dy, FAB, FAC, FBC, FCD, FBD, alphaDeg, betaDeg, LAB, LBD } = st;
+
+        // Fit truss proportionally inside viewport box
+        const padX = 110;
+        const maxW = 420;
+        const maxH = 160;
+        const scale = Math.min(maxW / L, maxH / H);
+        const drawW = L * scale;
+        const drawH = H * scale;
+
+        const xA = (640 - drawW) / 2;
+        const yBot = 246;
+        const xC = xA + L1 * scale;
+        const xD = xA + drawW;
+        const xB = xC;
+        const yB = yBot - drawH;
+
+        const members = [
+          { id: 'AB', x1: xA, y1: yBot, x2: xB, y2: yB, F: FAB, len: LAB, lx: (xA + xB) / 2 - 32, ly: (yBot + yB) / 2 - 12 },
+          { id: 'BD', x1: xB, y1: yB,   x2: xD, y2: yBot, F: FBD, len: LBD, lx: (xB + xD) / 2 + 32, ly: (yB + yBot) / 2 - 12 },
+          { id: 'AC', x1: xA, y1: yBot, x2: xC, y2: yBot, F: FAC, len: L1,  lx: (xA + xC) / 2,      ly: yBot + 18 },
+          { id: 'CD', x1: xC, y1: yBot, x2: xD, y2: yBot, F: FCD, len: L2,  lx: (xC + xD) / 2,      ly: yBot + 18 },
+          { id: 'BC', x1: xB, y1: yB,   x2: xC, y2: yBot, F: FBC, len: H,   lx: xC + 6,             ly: (yB + yBot) / 2 + 4, anchor: 'start' }
+        ];
+
+        let membersSvg = '';
+        members.forEach((m) => {
+          const meta = memberMeta(m.F);
+          const textLabel = Math.abs(m.F) < 1e-5 ? '0' : `${fmt(Math.abs(m.F), 1)} (${meta.code})`;
+          membersSvg += `
+            <g class="svg-interactive" data-inspect="member-${m.id}">
+              <line x1="${m.x1.toFixed(1)}" y1="${m.y1.toFixed(1)}" x2="${m.x2.toFixed(1)}" y2="${m.y2.toFixed(1)}" stroke="transparent" stroke-width="16" />
+              <line x1="${m.x1.toFixed(1)}" y1="${m.y1.toFixed(1)}" x2="${m.x2.toFixed(1)}" y2="${m.y2.toFixed(1)}" stroke="${meta.color}" stroke-width="4.5" stroke-linecap="round" ${meta.dash ? `stroke-dasharray="${meta.dash}"` : ''} />
+              <text x="${m.lx.toFixed(1)}" y="${m.ly.toFixed(1)}" text-anchor="${m.anchor || 'middle'}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${meta.color}">${textLabel}</text>
+            </g>
+          `;
+        });
+
+        // External loads SVG
+        const loadPBSvg = PB > 0 ? `
+          <g>
+            <line x1="${xB.toFixed(1)}" y1="${(yB - 54).toFixed(1)}" x2="${xB.toFixed(1)}" y2="${(yB - 10).toFixed(1)}" stroke="#1c1917" stroke-width="2.6" marker-end="url(#arrowInk)" />
+            <text x="${xB.toFixed(1)}" y="${(yB - 60).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1c1917">P_B = ${fmt(PB, 1)} kN</text>
+          </g>
+        ` : '';
+
+        const loadHBSvg = Math.abs(HB) > 1e-4 ? (HB > 0 ? `
+          <g>
+            <line x1="${(xB - 62).toFixed(1)}" y1="${yB.toFixed(1)}" x2="${(xB - 12).toFixed(1)}" y2="${yB.toFixed(1)}" stroke="#d95d39" stroke-width="2.6" marker-end="url(#arrowCopper)" />
+            <text x="${(xB - 66).toFixed(1)}" y="${(yB - 6).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#d95d39">H_B = ${fmt(HB, 1)} kN</text>
+          </g>
+        ` : `
+          <g>
+            <line x1="${(xB + 62).toFixed(1)}" y1="${yB.toFixed(1)}" x2="${(xB + 12).toFixed(1)}" y2="${yB.toFixed(1)}" stroke="#d95d39" stroke-width="2.6" marker-end="url(#arrowCopper)" />
+            <text x="${(xB + 66).toFixed(1)}" y="${(yB - 6).toFixed(1)}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#d95d39">H_B = ${fmt(Math.abs(HB), 1)} kN ←</text>
+          </g>
+        `) : '';
+
+        const loadPCSvg = PC > 0 ? `
+          <g>
+            <line x1="${xC.toFixed(1)}" y1="${(yBot + 8).toFixed(1)}" x2="${xC.toFixed(1)}" y2="${(yBot + 48).toFixed(1)}" stroke="#1c1917" stroke-width="2.5" marker-end="url(#arrowInk)" />
+            <text x="${(xC + 8).toFixed(1)}" y="${(yBot + 44).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1c1917">P_C = ${fmt(PC, 1)} kN</text>
+          </g>
+        ` : '';
+
+        const dimY = 318;
+        const dimHX = xD + 38;
+
+        svgEl.innerHTML = `
+          <defs>
+            <marker id="arrowInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1c1917" />
+            </marker>
+            <marker id="arrowCopper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d95d39" />
+            </marker>
+          </defs>
+
+          <!-- Members -->
+          ${membersSvg}
+
+          <!-- Pin Support A -->
+          <g class="svg-interactive" data-inspect="joint-A">
+            <polygon points="${xA.toFixed(1)},${(yBot + 6).toFixed(1)} ${(xA - 12).toFixed(1)},${(yBot + 26).toFixed(1)} ${(xA + 12).toFixed(1)},${(yBot + 26).toFixed(1)}" fill="#1d554d" stroke="#133c36" stroke-width="1.5" />
+            <line x1="${(xA - 16).toFixed(1)}" y1="${(yBot + 27).toFixed(1)}" x2="${(xA + 16).toFixed(1)}" y2="${(yBot + 27).toFixed(1)}" stroke="#57534e" stroke-width="2" />
+          </g>
+
+          <!-- Roller Support D -->
+          <g class="svg-interactive" data-inspect="joint-D">
+            <polygon points="${xD.toFixed(1)},${(yBot + 6).toFixed(1)} ${(xD - 11).toFixed(1)},${(yBot + 21).toFixed(1)} ${(xD + 11).toFixed(1)},${(yBot + 21).toFixed(1)}" fill="#1d554d" stroke="#133c36" stroke-width="1.5" />
+            <circle cx="${(xD - 5.5).toFixed(1)}" cy="${(yBot + 24.5).toFixed(1)}" r="3.2" fill="#ffffff" stroke="#133c36" stroke-width="1.4" />
+            <circle cx="${(xD + 5.5).toFixed(1)}" cy="${(yBot + 24.5).toFixed(1)}" r="3.2" fill="#ffffff" stroke="#133c36" stroke-width="1.4" />
+            <line x1="${(xD - 16).toFixed(1)}" y1="${(yBot + 28.5).toFixed(1)}" x2="${(xD + 16).toFixed(1)}" y2="${(yBot + 28.5).toFixed(1)}" stroke="#57534e" stroke-width="2" />
+          </g>
+
+          <!-- External Loads -->
+          ${loadPBSvg}
+          ${loadHBSvg}
+          ${loadPCSvg}
+
+          <!-- Joints -->
+          <g class="svg-interactive" data-inspect="joint-A">
+            <circle cx="${xA.toFixed(1)}" cy="${yBot}" r="6.5" fill="#ffffff" stroke="#133c36" stroke-width="2.6" />
+            <text x="${(xA - 16).toFixed(1)}" y="${(yBot - 6).toFixed(1)}" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#133c36">A</text>
+          </g>
+          <g class="svg-interactive" data-inspect="joint-B">
+            <circle cx="${xB.toFixed(1)}" cy="${yB.toFixed(1)}" r="6.5" fill="#ffffff" stroke="#133c36" stroke-width="2.6" />
+            <text x="${(xB + 12).toFixed(1)}" y="${(yB - 10).toFixed(1)}" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#133c36">B</text>
+          </g>
+          <g class="svg-interactive" data-inspect="joint-C">
+            <circle cx="${xC.toFixed(1)}" cy="${yBot}" r="6.5" fill="#ffffff" stroke="#133c36" stroke-width="2.6" />
+            <text x="${(xC - 16).toFixed(1)}" y="${(yBot - 8).toFixed(1)}" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#133c36">C</text>
+          </g>
+          <g class="svg-interactive" data-inspect="joint-D">
+            <circle cx="${xD.toFixed(1)}" cy="${yBot}" r="6.5" fill="#ffffff" stroke="#133c36" stroke-width="2.6" />
+            <text x="${(xD + 12).toFixed(1)}" y="${(yBot - 6).toFixed(1)}" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#133c36">D</text>
+          </g>
+
+          <!-- Dimension Lines -->
+          <g>
+            <line x1="${xA.toFixed(1)}" y1="${dimY - 5}" x2="${xA.toFixed(1)}" y2="${dimY + 5}" stroke="#57534e" stroke-width="1.4" />
+            <line x1="${xC.toFixed(1)}" y1="${dimY - 5}" x2="${xC.toFixed(1)}" y2="${dimY + 5}" stroke="#57534e" stroke-width="1.4" />
+            <line x1="${xD.toFixed(1)}" y1="${dimY - 5}" x2="${xD.toFixed(1)}" y2="${dimY + 5}" stroke="#57534e" stroke-width="1.4" />
+            <line x1="${xA.toFixed(1)}" y1="${dimY}" x2="${xD.toFixed(1)}" y2="${dimY}" stroke="#57534e" stroke-width="1.3" />
+            <text x="${((xA + xC) / 2).toFixed(1)}" y="${dimY - 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#57534e">L₁ = ${fmt(L1, 2)} m</text>
+            <text x="${((xC + xD) / 2).toFixed(1)}" y="${dimY - 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#57534e">L₂ = ${fmt(L2, 2)} m</text>
+          </g>
+
+          <!-- Height Dimension -->
+          <g>
+            <line x1="${dimHX.toFixed(1)}" y1="${yB.toFixed(1)}" x2="${dimHX.toFixed(1)}" y2="${yBot}" stroke="#57534e" stroke-width="1.3" />
+            <line x1="${(dimHX - 5).toFixed(1)}" y1="${yB.toFixed(1)}" x2="${(dimHX + 5).toFixed(1)}" y2="${yB.toFixed(1)}" stroke="#57534e" stroke-width="1.4" />
+            <line x1="${(dimHX - 5).toFixed(1)}" y1="${yBot}" x2="${(dimHX + 5).toFixed(1)}" y2="${yBot}" stroke="#57534e" stroke-width="1.4" />
+            <text x="${(dimHX + 8).toFixed(1)}" y="${((yB + yBot) / 2 + 4).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#57534e">H=${fmt(H, 2)}m</text>
+          </g>
+        `;
+
+        svgEl.querySelectorAll('[data-inspect]').forEach((el) => {
+          el.addEventListener('click', () => {
+            if (!lastState) return;
+            const key = el.getAttribute('data-inspect');
+            const map = {
+              'member-AB': ['Member AB (Left Top Chord)', `Length = ${fmt(lastState.LAB, 3)} m at α = ${fmt(lastState.alphaDeg, 2)}°. Axial force F_AB = ${fmt(Math.abs(lastState.FAB), 2)} kN (${memberMeta(lastState.FAB).label}).`],
+              'member-BD': ['Member BD (Right Top Chord)', `Length = ${fmt(lastState.LBD, 3)} m at β = ${fmt(lastState.betaDeg, 2)}°. Axial force F_BD = ${fmt(Math.abs(lastState.FBD), 2)} kN (${memberMeta(lastState.FBD).label}).`],
+              'member-AC': ['Member AC (Left Bottom Chord)', `Horizontal length = ${fmt(lastState.L1, 2)} m. Axial force F_AC = ${fmt(Math.abs(lastState.FAC), 2)} kN (${memberMeta(lastState.FAC).label}).`],
+              'member-CD': ['Member CD (Right Bottom Chord)', `Horizontal length = ${fmt(lastState.L2, 2)} m. Axial force F_CD = ${fmt(Math.abs(lastState.FCD), 2)} kN (${memberMeta(lastState.FCD).label}).`],
+              'member-BC': ['Member BC (Vertical Hanger)', `Vertical length = ${fmt(lastState.H, 2)} m. Carries bottom joint load directly: F_BC = ${fmt(Math.abs(lastState.FBC), 2)} kN (${memberMeta(lastState.FBC).label}).`],
+              'joint-A': ['Pin Joint A', `Support reactions: Ax = ${fmt(Math.abs(lastState.Ax), 2)} kN ${dirH(lastState.Ax)}, Ay = ${fmt(Math.abs(lastState.Ay), 2)} kN ${dirV(lastState.Ay)}.`],
+              'joint-B': ['Top Apex Joint B', `Applied loads: P_B = ${fmt(lastState.PB, 2)} kN ↓, H_B = ${fmt(Math.abs(lastState.HB), 2)} kN ${dirH(lastState.HB)}. Verified ΣFx = ${fmt(lastState.chkBx, 4)}, ΣFy = ${fmt(lastState.chkBy, 4)} kN.`],
+              'joint-C': ['Bottom Mid-Joint C', `Applied load: P_C = ${fmt(lastState.PC, 2)} kN ↓. When P_C = 0, collinear bottom chords make BC a classic Zero-Force Member.`],
+              'joint-D': ['Roller Joint D', `Vertical roller reaction: Dy = ${fmt(Math.abs(lastState.Dy), 2)} kN ${dirV(lastState.Dy)}.`]
+            };
+            if (map[key]) setInspector(map[key][0], map[key][1]);
+          });
+        });
+      }
+
+      function setMemberCard(id, force) {
+        const meta = memberMeta(force);
+        document.getElementById('p2-out-' + id).textContent = `${fmt(Math.abs(force), 2)} kN`;
+        const tag = document.getElementById('p2-tag-' + id);
+        tag.textContent = meta.label;
+        tag.className = 'state-badge ' + meta.badgeClass;
+      }
+
+      function setInvalidUI(errors) {
+        errorBox.textContent = errors.join(' ');
+        errorBox.classList.add('visible');
+        ['Ax', 'Ay', 'Dy', 'FAB', 'FAC', 'FBC', 'FCD', 'FBD'].forEach((id) => {
+          document.getElementById('p2-out-' + id).textContent = '—';
+        });
+        ['FAB', 'FAC', 'FBC', 'FCD', 'FBD'].forEach((id) => {
+          const tag = document.getElementById('p2-tag-' + id);
+          tag.textContent = 'INVALID';
+          tag.className = 'state-badge state-Z';
+        });
+        verifyBadge.textContent = '✕ Invalid Truss Geometry';
+        verifyBadge.classList.add('error');
+        derivedNote.textContent = 'Fix highlighted geometry or load parameters above.';
+        stepsEl.innerHTML = `
+          <div class="step-card">
+            <div class="step-num">!</div>
+            <div>
+              <div class="step-title">Input Validation Guardrail Triggered</div>
+              <div class="step-math">${errors.join('<br/>')}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function solveP2() {
+        fields.forEach((k) => setFieldInvalid(k, false));
+
+        const L1 = parseFloat(inputs.L1.value);
+        const L2 = parseFloat(inputs.L2.value);
+        const H  = parseFloat(inputs.H.value);
+        const PB = parseFloat(inputs.PB.value);
+        const HB = parseFloat(inputs.HB.value);
+        const PC = parseFloat(inputs.PC.value);
+
+        const errors = [];
+        if (!Number.isFinite(L1) || L1 <= 0) { setFieldInvalid('L1', true); errors.push('Left bay L₁ must be > 0 m.'); }
+        if (!Number.isFinite(L2) || L2 <= 0) { setFieldInvalid('L2', true); errors.push('Right bay L₂ must be > 0 m.'); }
+        if (!Number.isFinite(H)  || H <= 0)  { setFieldInvalid('H', true);  errors.push('Truss height H must be > 0 m (prevents singular angles).'); }
+        if (!Number.isFinite(PB) || PB < 0)  { setFieldInvalid('PB', true); errors.push('Vertical load P_B must be ≥ 0 kN.'); }
+        if (!Number.isFinite(HB))            { setFieldInvalid('HB', true); errors.push('Lateral load H_B must be a valid number.'); }
+        if (!Number.isFinite(PC) || PC < 0)  { setFieldInvalid('PC', true); errors.push('Vertical load P_C must be ≥ 0 kN.'); }
+
+        if (errors.length > 0) {
+          lastState = null;
+          setInvalidUI(errors);
+          return;
+        }
+
+        errorBox.classList.remove('visible');
+
+        const L = L1 + L2;
+        const LAB = Math.hypot(L1, H);
+        const LBD = Math.hypot(L2, H);
+        const sinA = H / LAB;
+        const cosA = L1 / LAB;
+        const sinB = H / LBD;
+        const cosB = L2 / LBD;
+        const alphaDeg = (Math.atan2(H, L1) * 180) / Math.PI;
+        const betaDeg  = (Math.atan2(H, L2) * 180) / Math.PI;
+
+        // Global Equilibrium (+x right, +y up, +M CCW)
+        const Ax = -HB;
+        const Dy = ((PB + PC) * L1 + HB * H) / L;
+        const Ay = (PB + PC) - Dy;
+
+        // Method of Joints (Tension positive)
+        const FBC = PC;
+        const FAB = -Ay / sinA;
+        const FAC = -Ax - FAB * cosA;
+        const FBD = -Dy / sinB;
+        const FCD = -FBD * cosB;
+
+        // Independent Joint B Equilibrium Check
+        const chkBx = HB - FAB * cosA + FBD * cosB;
+        const chkBy = -PB - FBC - FAB * sinA - FBD * sinB;
+
+        lastState = { L1, L2, H, L, PB, HB, PC, LAB, LBD, sinA, cosA, sinB, cosB, alphaDeg, betaDeg, Ax, Ay, Dy, FAB, FAC, FBC, FCD, FBD, chkBx, chkBy };
+
+        // Update KPI Cards
+        document.getElementById('p2-out-Ax').textContent = `${fmt(Math.abs(Ax), 2)} kN ${dirH(Ax)}`;
+        document.getElementById('p2-out-Ay').textContent = `${fmt(Math.abs(Ay), 2)} kN ${dirV(Ay)}`;
+        document.getElementById('p2-out-Dy').textContent = `${fmt(Math.abs(Dy), 2)} kN ${dirV(Dy)}`;
+
+        setMemberCard('FAB', FAB);
+        setMemberCard('FAC', FAC);
+        setMemberCard('FBC', FBC);
+        setMemberCard('FCD', FCD);
+        setMemberCard('FBD', FBD);
+
+        verifyBadge.classList.remove('error');
+        verifyBadge.textContent = `✓ Joint B Check: ΣFx = ${fmt(Math.abs(chkBx), 3)}, ΣFy = ${fmt(Math.abs(chkBy), 3)} kN`;
+
+        derivedNote.textContent = `Total Span L = ${fmt(L, 2)} m · α = ${fmt(alphaDeg, 2)}° (AB = ${fmt(LAB, 2)} m) · β = ${fmt(betaDeg, 2)}° (BD = ${fmt(LBD, 2)} m)`;
+
+        const mAB = memberMeta(FAB);
+        const mAC = memberMeta(FAC);
+        const mBC = memberMeta(FBC);
+        const mCD = memberMeta(FCD);
+        const mBD = memberMeta(FBD);
+
+        stepsEl.innerHTML = `
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div>
+              <div class="step-title">Truss Geometry &amp; Member Inclinations</div>
+              <div class="step-math">
+                L = L₁ + L₂ = ${fmt(L1, 2)} + ${fmt(L2, 2)} = ${fmt(L, 2)} m<br/>
+                L_AB = √(${fmt(L1, 2)}² + ${fmt(H, 2)}²) = ${fmt(LAB, 3)} m &nbsp;(α = ${fmt(alphaDeg, 2)}°, sin α = ${fmt(sinA, 4)}, cos α = ${fmt(cosA, 4)})<br/>
+                L_BD = √(${fmt(L2, 2)}² + ${fmt(H, 2)}²) = ${fmt(LBD, 3)} m &nbsp;(β = ${fmt(betaDeg, 2)}°, sin β = ${fmt(sinB, 4)}, cos β = ${fmt(cosB, 4)})
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div>
+              <div class="step-title">Global Support Reactions (ΣFx = 0, ΣMA = 0, ΣFy = 0)</div>
+              <div class="step-math">
+                ΣF_x = 0: A_x + (${fmt(HB, 2)}) = 0 ⇒ A_x = ${fmt(Math.abs(Ax), 3)} kN ${dirH(Ax)}<br/>
+                ΣM_A = 0: D_y(${fmt(L, 2)}) − (${fmt(PB + PC, 2)})(${fmt(L1, 2)}) − (${fmt(HB, 2)})(${fmt(H, 2)}) = 0 ⇒ D_y = ${fmt(Math.abs(Dy), 3)} kN ${dirV(Dy)}<br/>
+                ΣF_y = 0: A_y = (${fmt(PB + PC, 2)}) − (${fmt(Dy, 3)}) = ${fmt(Math.abs(Ay), 3)} kN ${dirV(Ay)}
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div>
+              <div class="step-title">Joint C Equilibrium (Vertical Member BC &amp; Bottom Chord Continuity)</div>
+              <div class="step-math">
+                ΣF_y = 0: F_BC − P_C = 0 ⇒ F_BC = <span class="${mBC.hlClass}">${fmt(Math.abs(FBC), 3)} kN (${mBC.code})</span><br/>
+                ΣF_x = 0: F_CD − F_AC = 0 ⇒ F_CD = F_AC
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div>
+              <div class="step-title">Joint A Equilibrium (Members AB &amp; AC)</div>
+              <div class="step-math">
+                ΣF_y = 0: A_y + F_AB sin(α) = 0 ⇒ F_AB = −(${fmt(Ay, 3)}) / ${fmt(sinA, 4)} = ${fmt(FAB, 3)} kN ⇒ <span class="${mAB.hlClass}">${fmt(Math.abs(FAB), 3)} kN (${mAB.code})</span><br/>
+                ΣF_x = 0: A_x + F_AC + F_AB cos(α) = 0 ⇒ F_AC = −(${fmt(Ax, 3)}) − (${fmt(FAB, 3)})(${fmt(cosA, 4)}) = <span class="${mAC.hlClass}">${fmt(Math.abs(FAC), 3)} kN (${mAC.code})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">05</div>
+            <div>
+              <div class="step-title">Joint D Equilibrium (Members BD &amp; CD)</div>
+              <div class="step-math">
+                ΣF_y = 0: D_y + F_BD sin(β) = 0 ⇒ F_BD = −(${fmt(Dy, 3)}) / ${fmt(sinB, 4)} = ${fmt(FBD, 3)} kN ⇒ <span class="${mBD.hlClass}">${fmt(Math.abs(FBD), 3)} kN (${mBD.code})</span><br/>
+                ΣF_x = 0: −F_CD − F_BD cos(β) = 0 ⇒ F_CD = −(${fmt(FBD, 3)})(${fmt(cosB, 4)}) = <span class="${mCD.hlClass}">${fmt(Math.abs(FCD), 3)} kN (${mCD.code})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">✓</div>
+            <div>
+              <div class="step-title">Independent Closing Verification at Joint B</div>
+              <div class="step-math">
+                ΣF_x(B) = H_B − F_AB cos(α) + F_BD cos(β) = ${fmt(chkBx, 4)} kN ≈ 0<br/>
+                ΣF_y(B) = −P_B − F_BC − F_AB sin(α) − F_BD sin(β) = ${fmt(chkBy, 4)} kN ≈ 0 &nbsp;(All Joints Balanced)
+              </div>
+            </div>
+          </div>
+        `;
+
+        renderSVG(lastState);
+      }
+
+      fields.forEach((k) => {
+        inputs[k].addEventListener('input', () => {
+          const v = parseFloat(inputs[k].value);
+          if (Number.isFinite(v)) ranges[k].value = v;
+          presetBtns.forEach((b) => b.classList.remove('active'));
+          solveP2();
+        });
+        ranges[k].addEventListener('input', () => {
+          inputs[k].value = ranges[k].value;
+          presetBtns.forEach((b) => b.classList.remove('active'));
+          solveP2();
+        });
+      });
+
+      function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        fields.forEach((k) => {
+          inputs[k].value = p[k];
+          ranges[k].value = p[k];
+        });
+        presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+        solveP2();
+      }
+
+      presetBtns.forEach((btn) => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+      document.getElementById('p2-reset').addEventListener('click', () => applyPreset('default'));
+
+      window.solveP2 = solveP2;
+      solveP2();
+    })();
+  </script>
+</body>
+</html>
