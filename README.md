@@ -1,4 +1,4 @@
-# StructLab Studio — Interactive Engineering Problem Solvers (Practice Edition)
+# Solver Mechanics — Interactive Engineering Problem Solvers (Practice Edition)
 
 A standalone, zero-dependency Civil Engineering problem solver web app built with pure **HTML, CSS, inline SVG, and vanilla JavaScript** in **SI units**. Designed as a practice build and reference architecture for GitHub Pages deployment.
 
