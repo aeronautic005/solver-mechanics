@@ -240,45 +240,74 @@
       line-height: 1.6;
     }
 
-    .hero-convention {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+    .hero-search {
+      width: 100%;
+      max-width: 350px;
       flex-shrink: 0;
     }
 
-    .conv-label {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
+    .search-box {
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 44px 12px 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-box input:focus {
+      background: var(--surface);
+      border-color: var(--pine);
+      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
       color: var(--ink-faint);
-      margin-bottom: 5px;
+      pointer-events: none;
     }
 
-    .conv-row {
+    .search-kbd {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--pine);
-      line-height: 1.5;
-      white-space: nowrap;
+      color: var(--ink-faint);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      pointer-events: none;
     }
 
-    .conv-sub {
+    .search-meta {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-      white-space: nowrap;
+      color: var(--ink-faint);
+      padding: 0 2px;
     }
 
-    /* Filter & Search Toolbar */
+    /* Filter Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -317,39 +346,6 @@
       border-color: var(--pine);
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(19, 60, 54, 0.2);
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1 1 260px;
-      max-width: 340px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 10px 14px 10px 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      color: var(--ink);
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .search-box input:focus {
-      border-color: var(--pine);
-      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.1);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-faint);
-      pointer-events: none;
     }
 
     /* Solver Cards Grid */
@@ -661,21 +657,18 @@
           with live-scaling schematics and step-by-step SI calculations.
         </p>
       </div>
-      <div class="hero-convention" aria-label="Standard sign convention and constants">
-        <svg width="52" height="52" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-          <line x1="12" y1="44" x2="12" y2="10" stroke="#133c36" stroke-width="2" stroke-linecap="round"/>
-          <polygon points="12,6 8.5,13 15.5,13" fill="#133c36"/>
-          <line x1="12" y1="44" x2="46" y2="44" stroke="#133c36" stroke-width="2" stroke-linecap="round"/>
-          <polygon points="50,44 43,40.5 43,47.5" fill="#133c36"/>
-          <path d="M 38 30 A 13 13 0 1 0 26 17" stroke="#d95d39" stroke-width="2" stroke-linecap="round" fill="none"/>
-          <polygon points="22,17.5 29,14 28,21" fill="#d95d39"/>
-          <text x="17" y="13" fill="#133c36" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">+y</text>
-          <text x="41" y="38" fill="#133c36" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">+x</text>
-        </svg>
-        <div>
-          <div class="conv-label">Sign Convention</div>
-          <div class="conv-row">+x → &nbsp;·&nbsp; +y ↑ &nbsp;·&nbsp; +M ↺</div>
-          <div class="conv-sub">g = 9.81 m/s² &nbsp;·&nbsp; +T / −C</div>
+      <div class="hero-search">
+        <label class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="solver-search" type="search" placeholder="Search P1, beam, truss, centroid..." aria-label="Search solvers" />
+          <span class="search-kbd" aria-hidden="true">/</span>
+        </label>
+        <div class="search-meta">
+          <span id="solver-count">Showing 3 of 3 solvers</span>
+          <span>Press / to search</span>
         </div>
       </div>
     </section>
@@ -688,13 +681,6 @@
           <button class="filter-btn" data-filter="truss" type="button">Structural Trusses</button>
           <button class="filter-btn" data-filter="section" type="button">Section Properties</button>
         </div>
-        <label class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="solver-search" type="search" placeholder="Search P1, truss, centroid, UDL..." aria-label="Search solvers" />
-        </label>
       </div>
 
       <div class="solver-grid" id="solver-grid">
@@ -863,6 +849,7 @@
     (function () {
       const filterButtons = document.querySelectorAll('.filter-btn');
       const searchInput = document.getElementById('solver-search');
+      const solverCount = document.getElementById('solver-count');
       const cards = Array.from(document.querySelectorAll('.solver-card'));
       const emptyState = document.getElementById('empty-state');
       let activeFilter = 'all';
@@ -883,6 +870,9 @@
           if (show) visibleCount += 1;
         });
 
+        if (solverCount) {
+          solverCount.textContent = `Showing ${visibleCount} of ${cards.length} solvers`;
+        }
         emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
       }
 
@@ -896,6 +886,13 @@
       });
 
       searchInput.addEventListener('input', applyFilters);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
     })();
   </script>
 </body>
