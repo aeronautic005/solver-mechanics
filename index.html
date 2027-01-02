@@ -240,51 +240,42 @@
       line-height: 1.6;
     }
 
-    .hero-actions {
+    .hero-convention {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       flex-shrink: 0;
     }
 
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
+    .conv-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 5px;
+    }
+
+    .conv-row {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 11px 18px;
-      border-radius: 10px;
-      background: var(--pine);
-      color: #ffffff;
-      transition: background 0.18s ease, transform 0.18s ease;
-      white-space: nowrap;
-    }
-
-    .btn-primary:hover {
-      background: var(--copper);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 11px 16px;
-      border-radius: 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--ink-muted);
-      transition: border-color 0.18s ease, color 0.18s ease;
-      white-space: nowrap;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--pine);
       color: var(--pine);
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .conv-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      white-space: nowrap;
     }
 
     /* Filter & Search Toolbar */
@@ -670,9 +661,22 @@
           with live-scaling schematics and step-by-step SI calculations.
         </p>
       </div>
-      <div class="hero-actions">
-        <a class="btn-primary" href="solvers/ce3102-beam-reactions-p1-practice.html">Open P1 Solver →</a>
-        <a class="btn-secondary" href="#registry">Solver Index</a>
+      <div class="hero-convention" aria-label="Standard sign convention and constants">
+        <svg width="52" height="52" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <line x1="12" y1="44" x2="12" y2="10" stroke="#133c36" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="12,6 8.5,13 15.5,13" fill="#133c36"/>
+          <line x1="12" y1="44" x2="46" y2="44" stroke="#133c36" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="50,44 43,40.5 43,47.5" fill="#133c36"/>
+          <path d="M 38 30 A 13 13 0 1 0 26 17" stroke="#d95d39" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <polygon points="22,17.5 29,14 28,21" fill="#d95d39"/>
+          <text x="17" y="13" fill="#133c36" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">+y</text>
+          <text x="41" y="38" fill="#133c36" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">+x</text>
+        </svg>
+        <div>
+          <div class="conv-label">Sign Convention</div>
+          <div class="conv-row">+x → &nbsp;·&nbsp; +y ↑ &nbsp;·&nbsp; +M ↺</div>
+          <div class="conv-sub">g = 9.81 m/s² &nbsp;·&nbsp; +T / −C</div>
+        </div>
       </div>
     </section>
 
