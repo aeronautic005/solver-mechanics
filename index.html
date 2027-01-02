@@ -263,55 +263,59 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .filter-group {
-      display: flex;
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #eeebe3;
+      border: 1px solid var(--border);
     }
 
     .filter-btn {
       font-family: var(--font-sans);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--ink-muted);
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
     .filter-btn:hover {
-      border-color: var(--pine);
       color: var(--pine);
     }
 
     .filter-btn.active {
-      background: var(--pine);
-      border-color: var(--pine);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(19, 60, 54, 0.2);
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--pine);
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.06);
     }
 
     .search-box {
       position: relative;
       flex: 1 1 240px;
-      max-width: 320px;
+      max-width: 300px;
     }
 
     .search-box input {
       width: 100%;
-      padding: 10px 38px 10px 38px;
-      border-radius: 999px;
+      padding: 9px 36px 9px 36px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--ink);
       outline: none;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -319,12 +323,12 @@
 
     .search-box input:focus {
       border-color: var(--pine);
-      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.1);
+      box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.09);
     }
 
     .search-icon {
       position: absolute;
-      left: 14px;
+      left: 12px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--ink-faint);
@@ -333,7 +337,7 @@
 
     .search-kbd {
       position: absolute;
-      right: 12px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--font-mono);
@@ -351,71 +355,86 @@
     .solver-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      gap: 22px;
       margin-bottom: 44px;
     }
 
     .solver-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     .solver-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       box-shadow: var(--shadow-md);
       border-color: var(--pine);
     }
 
-    .card-preview {
-      height: 178px;
-      background-color: var(--surface-soft);
-      background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 18px 18px;
-      border-bottom: 1px solid var(--border);
-      position: relative;
+    .card-head {
+      padding: 12px 18px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .card-id-badge {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--pine);
-      color: #ffffff;
-    }
-
-    .card-topic-badge {
-      position: absolute;
-      top: 14px;
-      right: 14px;
       font-family: var(--font-mono);
       font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--pine);
+      color: #ffffff;
+      transition: background 0.18s ease;
+    }
+
+    .solver-card:hover .card-id-badge {
+      background: var(--copper);
+    }
+
+    .card-topic-label {
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
       color: var(--ink-muted);
     }
 
+    .units-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-faint);
+    }
+
+    .card-preview {
+      height: 160px;
+      background-color: var(--surface-soft);
+      background-image:
+        linear-gradient(rgba(28, 25, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(28, 25, 23, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+    }
+
     .card-body {
-      padding: 22px;
+      padding: 20px 20px 18px;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -423,30 +442,19 @@
 
     .card-body h3 {
       font-family: var(--font-display);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: var(--ink);
     }
 
     .card-body p {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--ink-muted);
-      margin-bottom: 16px;
-      flex: 1;
-    }
-
-    .formula-strip {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--pine);
-      background: var(--pine-soft);
-      padding: 8px 11px;
-      border-radius: 8px;
+      line-height: 1.55;
       margin-bottom: 18px;
-      overflow-x: auto;
-      white-space: nowrap;
+      flex: 1;
     }
 
     .card-footer {
@@ -454,31 +462,42 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 14px;
+      padding-top: 13px;
       border-top: 1px solid var(--border);
     }
 
-    .units-meta {
+    .formula-meta {
       font-family: var(--font-mono);
       font-size: 11.5px;
+      font-weight: 500;
       color: var(--ink-faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .launch-btn {
+    .launch-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13.5px;
+      gap: 4px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 9px 15px;
-      border-radius: 10px;
-      background: var(--pine);
-      color: #ffffff;
-      transition: background 0.18s ease, transform 0.18s ease;
+      color: var(--pine);
+      white-space: nowrap;
+      transition: color 0.18s ease;
     }
 
-    .solver-card:hover .launch-btn {
-      background: var(--copper);
+    .launch-link .arrow {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+
+    .solver-card:hover .launch-link {
+      color: var(--copper);
+    }
+
+    .solver-card:hover .launch-link .arrow {
+      transform: translateX(3px);
     }
 
     .empty-state {
@@ -677,109 +696,100 @@
 
       <div class="solver-grid" id="solver-grid">
         <!-- P1 Card -->
-        <article class="solver-card" data-topic="equilibrium" data-keywords="p1 beam reactions simply supported inclined load udl distributed equilibrium pin roller statics">
+        <a class="solver-card" href="solvers/ce3102-beam-reactions-p1-practice.html" data-topic="equilibrium" data-keywords="p1 beam reactions simply supported inclined load udl distributed equilibrium pin roller statics">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="card-id-badge">P1</span>
+              <span class="card-topic-label">Equilibrium</span>
+            </div>
+            <span class="units-meta">kN · m · deg</span>
+          </div>
           <div class="card-preview">
-            <span class="card-id-badge">P1</span>
-            <span class="card-topic-badge">Equilibrium</span>
-            <svg viewBox="0 0 260 120" width="230" height="110" aria-hidden="true">
-              <!-- UDL block -->
-              <rect x="42" y="54" width="110" height="18" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="1.5" />
-              <line x1="60" y1="54" x2="60" y2="70" stroke="#0d9488" stroke-width="1.3" />
-              <line x1="96" y1="54" x2="96" y2="70" stroke="#0d9488" stroke-width="1.3" />
-              <line x1="132" y1="54" x2="132" y2="70" stroke="#0d9488" stroke-width="1.3" />
-              <!-- Inclined load -->
-              <line x1="196" y1="24" x2="174" y2="68" stroke="#d95d39" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="172,72 172,62 181,66" fill="#d95d39" />
-              <!-- Beam -->
-              <rect x="42" y="72" width="176" height="10" rx="2" fill="#133c36" />
-              <!-- Pin A -->
-              <polygon points="42,82 32,98 52,98" fill="#1d554d" />
-              <!-- Roller B -->
-              <polygon points="218,82 209,94 227,94" fill="#1d554d" />
-              <circle cx="214" cy="97.5" r="3" fill="#57534e" />
-              <circle cx="222" cy="97.5" r="3" fill="#57534e" />
+            <svg viewBox="0 0 260 116" width="236" height="106" aria-hidden="true">
+              <rect x="42" y="50" width="110" height="18" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="1.5" />
+              <line x1="60" y1="50" x2="60" y2="66" stroke="#0d9488" stroke-width="1.3" />
+              <line x1="96" y1="50" x2="96" y2="66" stroke="#0d9488" stroke-width="1.3" />
+              <line x1="132" y1="50" x2="132" y2="66" stroke="#0d9488" stroke-width="1.3" />
+              <line x1="196" y1="20" x2="174" y2="64" stroke="#d95d39" stroke-width="2.6" stroke-linecap="round" />
+              <polygon points="172,68 172,58 181,62" fill="#d95d39" />
+              <rect x="42" y="68" width="176" height="10" rx="2" fill="#133c36" />
+              <polygon points="42,78 32,94 52,94" fill="#1d554d" />
+              <polygon points="218,78 209,90 227,90" fill="#1d554d" />
+              <circle cx="214" cy="93.5" r="3" fill="#57534e" />
+              <circle cx="222" cy="93.5" r="3" fill="#57534e" />
             </svg>
           </div>
           <div class="card-body">
             <h3>Simply Supported Beam Reactions</h3>
-            <p>
-              Compute pin and roller support reactions under a combined inclined concentrated force
-              and partial or full-span uniformly distributed load.
-            </p>
-            <div class="formula-strip">ΣFx = 0 · ΣMA = 0 · ΣFy = 0</div>
+            <p>Pin and roller reactions under a combined inclined point force and partial or full-span UDL.</p>
             <div class="card-footer">
-              <span class="units-meta">kN · kN/m · m · deg</span>
-              <a class="launch-btn" href="solvers/ce3102-beam-reactions-p1-practice.html">Open P1 →</a>
+              <span class="formula-meta">ΣFx = 0 · ΣMA = 0 · ΣFy = 0</span>
+              <span class="launch-link">Open <span class="arrow">→</span></span>
             </div>
           </div>
-        </article>
+        </a>
 
         <!-- P2 Card -->
-        <article class="solver-card" data-topic="truss" data-keywords="p2 plane truss method of joints tension compression zero force member axial structural analysis">
+        <a class="solver-card" href="solvers/ce3102-plane-truss-p2-practice.html" data-topic="truss" data-keywords="p2 plane truss method of joints tension compression zero force member axial structural analysis">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="card-id-badge">P2</span>
+              <span class="card-topic-label">Truss Analysis</span>
+            </div>
+            <span class="units-meta">kN · m · T/C</span>
+          </div>
           <div class="card-preview">
-            <span class="card-id-badge">P2</span>
-            <span class="card-topic-badge">Truss Analysis</span>
-            <svg viewBox="0 0 260 120" width="230" height="110" aria-hidden="true">
-              <!-- Compression members -->
-              <line x1="42" y1="92" x2="128" y2="28" stroke="#d95d39" stroke-width="3.2" stroke-linecap="round" />
-              <line x1="128" y1="28" x2="218" y2="92" stroke="#d95d39" stroke-width="3.2" stroke-linecap="round" />
-              <!-- Tension members -->
-              <line x1="42" y1="92" x2="128" y2="92" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round" />
-              <line x1="128" y1="92" x2="218" y2="92" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round" />
-              <line x1="128" y1="28" x2="128" y2="92" stroke="#0d9488" stroke-width="2.8" stroke-dasharray="4 3" />
-              <!-- Joints -->
-              <circle cx="42" cy="92" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
+            <svg viewBox="0 0 260 116" width="236" height="106" aria-hidden="true">
+              <line x1="42" y1="90" x2="128" y2="28" stroke="#d95d39" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="128" y1="28" x2="218" y2="90" stroke="#d95d39" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="42" y1="90" x2="128" y2="90" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="128" y1="90" x2="218" y2="90" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="128" y1="28" x2="128" y2="90" stroke="#0d9488" stroke-width="2.6" stroke-dasharray="4 3" />
+              <circle cx="42" cy="90" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
               <circle cx="128" cy="28" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
-              <circle cx="128" cy="92" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
-              <circle cx="218" cy="92" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
-              <!-- Top vertical load -->
+              <circle cx="128" cy="90" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
+              <circle cx="218" cy="90" r="5" fill="#ffffff" stroke="#133c36" stroke-width="2.4" />
               <line x1="128" y1="6" x2="128" y2="21" stroke="#133c36" stroke-width="2.2" />
               <polygon points="128,23 124,16 132,16" fill="#133c36" />
             </svg>
           </div>
           <div class="card-body">
             <h3>Plane Truss — Method of Joints</h3>
-            <p>
-              Analyze a 5-member asymmetric determinate truss under vertical and lateral joint loads
-              with live Tension, Compression, and Zero-Force color coding.
-            </p>
-            <div class="formula-strip">F_AB · F_AC · F_BC · F_CD · F_BD</div>
+            <p>5-member determinate truss with live Tension, Compression, and Zero-Force color coding.</p>
             <div class="card-footer">
-              <span class="units-meta">kN · m · deg · T/C</span>
-              <a class="launch-btn" href="solvers/ce3102-plane-truss-p2-practice.html">Open P2 →</a>
+              <span class="formula-meta">F_AB · F_AC · F_BC · F_CD · F_BD</span>
+              <span class="launch-link">Open <span class="arrow">→</span></span>
             </div>
           </div>
-        </article>
+        </a>
 
         <!-- P3 Card -->
-        <article class="solver-card" data-topic="section" data-keywords="p3 composite centroid t-section t-beam moment of inertia parallel axis neutral axis area mm">
+        <a class="solver-card" href="solvers/ce3102-composite-centroid-p3-practice.html" data-topic="section" data-keywords="p3 composite centroid t-section t-beam moment of inertia parallel axis neutral axis area mm">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="card-id-badge">P3</span>
+              <span class="card-topic-label">Section Properties</span>
+            </div>
+            <span class="units-meta">mm · 10⁶ mm⁴</span>
+          </div>
           <div class="card-preview">
-            <span class="card-id-badge">P3</span>
-            <span class="card-topic-badge">Section Properties</span>
-            <svg viewBox="0 0 260 120" width="230" height="110" aria-hidden="true">
-              <!-- Top flange -->
-              <rect x="64" y="20" width="132" height="22" fill="rgba(19,60,54,0.18)" stroke="#133c36" stroke-width="2" />
-              <!-- Web -->
-              <rect x="114" y="42" width="32" height="62" fill="rgba(13,148,136,0.18)" stroke="#0d9488" stroke-width="2" />
-              <!-- Neutral Axis -->
-              <line x1="42" y1="54" x2="218" y2="54" stroke="#d95d39" stroke-width="2" stroke-dasharray="6 4" />
-              <circle cx="130" cy="54" r="4.5" fill="#d95d39" />
-              <text x="196" y="49" fill="#d95d39" font-family="monospace" font-size="10" font-weight="700">N.A.</text>
+            <svg viewBox="0 0 260 116" width="236" height="106" aria-hidden="true">
+              <rect x="64" y="18" width="132" height="22" fill="rgba(19,60,54,0.18)" stroke="#133c36" stroke-width="2" />
+              <rect x="114" y="40" width="32" height="60" fill="rgba(13,148,136,0.18)" stroke="#0d9488" stroke-width="2" />
+              <line x1="42" y1="52" x2="218" y2="52" stroke="#d95d39" stroke-width="2" stroke-dasharray="6 4" />
+              <circle cx="130" cy="52" r="4.5" fill="#d95d39" />
+              <text x="196" y="47" fill="#d95d39" font-family="monospace" font-size="10" font-weight="700">N.A.</text>
             </svg>
           </div>
           <div class="card-body">
             <h3>Composite T-Section Centroid &amp; Ix</h3>
-            <p>
-              Calculate the neutral axis height, parallel-axis moment of inertia, section moduli, and
-              radius of gyration for a parametric flanged T-section.
-            </p>
-            <div class="formula-strip">ȳ = Σ(Ai·yi)/ΣAi · Ix = Σ(Ii + Ai·di²)</div>
+            <p>Neutral axis height, parallel-axis moment of inertia, section moduli, and radius of gyration.</p>
             <div class="card-footer">
-              <span class="units-meta">mm · mm² · 10⁶ mm⁴</span>
-              <a class="launch-btn" href="solvers/ce3102-composite-centroid-p3-practice.html">Open P3 →</a>
+              <span class="formula-meta">ȳ = Σ(Ai·yi)/ΣAi · Ix = Σ(Ii+Ai·di²)</span>
+              <span class="launch-link">Open <span class="arrow">→</span></span>
             </div>
           </div>
-        </article>
+        </a>
       </div>
 
       <div class="empty-state" id="empty-state">
