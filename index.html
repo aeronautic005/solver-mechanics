@@ -511,34 +511,36 @@
       margin-bottom: 44px;
     }
 
-    /* Compliance / Practice Reference Matrix */
+    /* Clean Problem Index Table */
     .standards-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
+      border-radius: 16px;
+      overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
 
     .standards-header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
     }
 
     .standards-header h3 {
       font-family: var(--font-display);
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--ink);
     }
 
     .standards-header span {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--ink-faint);
     }
 
@@ -549,50 +551,84 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 14px;
     }
 
     th {
       text-align: left;
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 11px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--ink-faint);
-      padding: 10px 14px;
+      padding: 11px 24px;
       border-bottom: 1px solid var(--border);
       background: var(--surface-soft);
+      white-space: nowrap;
     }
 
+    th.col-right, td.col-right { text-align: right; }
+
     td {
-      padding: 12px 14px;
+      padding: 15px 24px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
-    tr:last-child td { border-bottom: none; }
-
-    .mono-code {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 3px 7px;
-      border-radius: 6px;
-      color: var(--pine);
+    tbody tr {
+      transition: background 0.14s ease;
     }
 
-    .pill-ok {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    tbody tr:hover {
+      background: var(--surface-soft);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .idx-id {
+      display: inline-block;
       font-family: var(--font-mono);
       font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--pine-soft);
+      color: var(--pine);
+      white-space: nowrap;
+    }
+
+    .idx-problem {
       font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--teal-soft);
-      color: var(--teal);
+      color: var(--ink);
+    }
+
+    .idx-topic {
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .idx-units {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-faint);
+      white-space: nowrap;
+    }
+
+    .idx-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pine);
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .idx-open:hover {
+      color: var(--copper);
     }
 
     footer {
@@ -798,43 +834,43 @@
     </section>
 
     <!-- Problem Index Reference Table -->
-    <section class="standards-panel" id="registry" aria-label="Problem set index">
+    <section class="standards-panel" id="registry" aria-label="Problem index">
       <div class="standards-header">
-        <h3>Coded Solver Registry &amp; Naming Map</h3>
-        <span>Aligned with Problem ID &amp; Standalone File Standards</span>
+        <h3>Problem Index</h3>
+        <span>3 Solvers · SI Units</span>
       </div>
       <div class="index-table-wrap">
         <table>
           <thead>
             <tr>
               <th>ID</th>
-              <th>Topic &amp; Problem</th>
-              <th>Standalone File</th>
-              <th>DOM / JS Prefix</th>
-              <th>Status</th>
+              <th>Problem</th>
+              <th>Topic</th>
+              <th>Units</th>
+              <th class="col-right">Solver</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><span class="mono-code">P1</span></td>
-              <td>Simply Supported Beam — Inclined Point Load + UDL</td>
-              <td><a href="solvers/ce3102-beam-reactions-p1-practice.html" class="mono-code">ce3102-beam-reactions-p1-practice.html</a></td>
-              <td><span class="mono-code">#solver-p1 · solveP1()</span></td>
-              <td><span class="pill-ok">● Coded &amp; Live</span></td>
+              <td><span class="idx-id">P1</span></td>
+              <td class="idx-problem">Simply Supported Beam — Inclined Load &amp; UDL</td>
+              <td class="idx-topic">Beam Equilibrium</td>
+              <td class="idx-units">kN · kN/m · m · deg</td>
+              <td class="col-right"><a class="idx-open" href="solvers/ce3102-beam-reactions-p1-practice.html">Open →</a></td>
             </tr>
             <tr>
-              <td><span class="mono-code">P2</span></td>
-              <td>Plane Truss — 5-Member Method of Joints</td>
-              <td><a href="solvers/ce3102-plane-truss-p2-practice.html" class="mono-code">ce3102-plane-truss-p2-practice.html</a></td>
-              <td><span class="mono-code">#solver-p2 · solveP2()</span></td>
-              <td><span class="pill-ok">● Coded &amp; Live</span></td>
+              <td><span class="idx-id">P2</span></td>
+              <td class="idx-problem">5-Member Plane Truss — Method of Joints</td>
+              <td class="idx-topic">Truss Analysis</td>
+              <td class="idx-units">kN · m · T/C</td>
+              <td class="col-right"><a class="idx-open" href="solvers/ce3102-plane-truss-p2-practice.html">Open →</a></td>
             </tr>
             <tr>
-              <td><span class="mono-code">P3</span></td>
-              <td>Composite T-Section — Centroid &amp; Moment of Inertia</td>
-              <td><a href="solvers/ce3102-composite-centroid-p3-practice.html" class="mono-code">ce3102-composite-centroid-p3-practice.html</a></td>
-              <td><span class="mono-code">#solver-p3 · solveP3()</span></td>
-              <td><span class="pill-ok">● Coded &amp; Live</span></td>
+              <td><span class="idx-id">P3</span></td>
+              <td class="idx-problem">Composite T-Section — Centroid &amp; Moment of Inertia</td>
+              <td class="idx-topic">Section Properties</td>
+              <td class="idx-units">mm · mm² · 10⁶ mm⁴</td>
+              <td class="col-right"><a class="idx-open" href="solvers/ce3102-composite-centroid-p3-practice.html">Open →</a></td>
             </tr>
           </tbody>
         </table>
